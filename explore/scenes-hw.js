@@ -22,17 +22,14 @@ window.EXPLORE_UI = {
       } else {
         const st = steps[idx];
         ctx.banner.hidden = false;
-        ctx.badge.textContent = (lang === "en" ? "Step " : "Bước ") + (idx + 1) + "/" + steps.length;
+        const chId = st.ch || "00";
+        const chInfo = window.EXPLORE_CHAPTERS[chId] || window.EXPLORE_CHAPTERS["00"];
+        ctx.badge.textContent = (lang === "en" ? "Step " : "Bước ") + (idx + 1) + "/" + steps.length + " ↗";
+        ctx.badge.href = "../contents/" + lang + "/chapter" + chId + "/";
+        ctx.badge.title = (lang === "en" ? "Open lesson: " : "Xem bài học: ") + chInfo[lang];
         const title = typeof st.title === "object" ? st.title[lang] : st.title;
         const desc = typeof st.desc === "object" ? st.desc[lang] : st.desc;
         ctx.stepText.textContent = title + ": " + desc;
-        if (ctx.stepRef) {
-          const chId = st.ch || "00";
-          const chInfo = window.EXPLORE_CHAPTERS[chId] || window.EXPLORE_CHAPTERS["00"];
-          ctx.stepRef.hidden = false;
-          ctx.stepRef.href = "../contents/" + lang + "/chapter" + chId + "/";
-          ctx.stepRef.textContent = (lang === "en" ? "→ Lesson: " : "→ Xem bài học: ") + chInfo[lang];
-        }
         onStep(idx, st);
       }
       updateBtns();
@@ -476,11 +473,8 @@ window.EXPLORE_UI = {
         }
       }
       ctx.banner.hidden = false;
-      if (ctx.stepRef) {
-        ctx.stepRef.hidden = false;
-        ctx.stepRef.href = "../contents/" + ctx.lang + "/chapter13/";
-        ctx.stepRef.textContent = (en ? "→ Lesson: " : "→ Xem bài học: ") + window.EXPLORE_CHAPTERS["13"][ctx.lang];
-      }
+      ctx.badge.href = "../contents/" + ctx.lang + "/chapter13/";
+      ctx.badge.title = (en ? "Open lesson: " : "Xem bài học: ") + window.EXPLORE_CHAPTERS["13"][ctx.lang];
       if (mode === "seq") {
         const col = tick % 6;
         for (let i = 0; i < 4; i++) {
@@ -489,7 +483,7 @@ window.EXPLORE_UI = {
           const cell = document.getElementById("nand-" + i + "-" + col);
           if (cell) cell.setAttribute("fill", "#10b981");
         }
-        ctx.badge.textContent = en ? "Sequential Read" : "Đọc tuần tự";
+        ctx.badge.textContent = (en ? "Sequential Read" : "Đọc tuần tự") + " ↗";
         ctx.stepText.textContent = en ? "Controller stripes reads across all 4 NAND channels simultaneously → multi-GB/s throughput." : "Controller đọc song song trên cả 4 kênh NAND cho các trang liên tiếp → tốc độ đạt nhiều GB/s.";
         document.getElementById("ssd-stat").textContent = en ? "Sequential: ~6.8 GB/s" : "Tuần tự: ~6,8 GB/s";
       } else {
@@ -498,7 +492,7 @@ window.EXPLORE_UI = {
         if (w) w.classList.add("on", "wire-pulse");
         const cell = document.getElementById("nand-" + d + "-" + p);
         if (cell) cell.setAttribute("fill", "#f59e0b");
-        ctx.badge.textContent = en ? "Random 4 KB Read" : "Đọc ngẫu nhiên 4 KB";
+        ctx.badge.textContent = (en ? "Random 4 KB Read" : "Đọc ngẫu nhiên 4 KB") + " ↗";
         ctx.stepText.textContent = en ? "Scattered tiny reads hit only one channel at a time, dropping throughput sharply." : "Đọc từng trang nhỏ rời rạc chỉ kích hoạt 1 kênh mỗi lượt, làm thông lượng giảm mạnh.";
         document.getElementById("ssd-stat").textContent = en ? "Random 4KB: ~0.4 GB/s" : "Ngẫu nhiên 4KB: ~0,4 GB/s";
       }

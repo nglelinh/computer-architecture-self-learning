@@ -137,11 +137,13 @@ html, body {
   border-bottom: 1px solid var(--border-soft); font-size: 0.86rem; color: var(--ink);
 }
 .step-badge {
+  text-decoration: none; cursor: pointer; display: inline-flex; align-items: center; transition: filter 0.15s ease;
   font-family: var(--font-mono); font-size: 0.76rem; font-weight: 700;
   padding: 0.16rem 0.48rem; border-radius: 6px;
   background: var(--accent); color: #ffffff; flex-shrink: 0;
 }
-[data-theme="dark"] .step-badge { color: #052e1c; }
+[data-theme="dark"] .step-badge {
+  text-decoration: none; cursor: pointer; display: inline-flex; align-items: center; transition: filter 0.15s ease; color: #052e1c; }
 
 .stage-canvas-wrap {
   flex: 1; min-height: 0;
@@ -280,11 +282,3 @@ html, body {
 }
 
 .step-banner { flex-wrap: wrap; }
-.step-ref {
-  margin-left: auto;
-  font-size: 0.8rem; font-weight: 700;
-  color: var(--accent); text-decoration: none;
-  background: var(--surface); border: 1px solid var(--accent-bright);
-  padding: 0.16rem 0.55rem; border-radius: 999px; white-space: nowrap;
-}
-.step-ref:hover { background: var(--accent); color: #fff; }
