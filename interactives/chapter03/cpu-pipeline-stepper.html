@@ -111,7 +111,7 @@
           { asm: "and x6, x7, x8", stages: ["",  "",  "IF","ID","EX","MEM","WB"] }
         ],
         notes: {
-          vi: "Nhờ đường truyền tắt Forwarding (EX→EX) ở chu kỳ 4, kết quả x1 đi thẳng từ đầu ra ALU của add sang đầu vào ALU của sub: 0 chu kỳ stall!",
+          vi: "Nhờ đường truyền tắt Forwarding (EX→EX) ở chu kỳ 4, kết quả x1 đi thẳng từ đầu ra ALU của add sang đầu vào ALU của sub: 0 chu kỳ stall.",
           en: "With EX→EX forwarding in cycle 4, x1 bypasses directly from add's ALU output into sub's ALU input: zero stall cycles!"
         }
       },

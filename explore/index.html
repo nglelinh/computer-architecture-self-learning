@@ -4,22 +4,24 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Khám phá phần cứng — Kiến trúc Máy tính và Hệ điều hành</title>
-  <meta name="description" content="Bản đồ tương tác hai khung phóng to từ toàn bộ máy tính, bo mạch chủ, CPU, GPU, RAM, SSD xuống cổng logic, bộ cộng toàn phần, ALU 4-bit và thanh ghi.">
+  <meta name="description" content="Bản đồ tương tác 5 cấp bằng tiếng Việt: phóng to từ toàn bộ máy tính, thiết bị vào/ra, bo mạch chủ, CPU, GPU, RAM, SSD/HDD, bộ giả lập Intel 8086 xuống cổng logic, ALU, thanh ghi và 23 chip vật lý thật.">
   <link rel="icon" type="image/svg+xml" href="../public/favicon.svg">
   <link rel="stylesheet" href="explore.css">
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-left">
-      <a class="btn btn-ghost" href="../" title="Quay lại trang chủ khóa học">← Trang chủ</a>
+      <a class="btn btn-ghost" href="../" title="Quay lại trang chủ khóa học"><span id="ui-home">← Trang chủ</span></a>
       <span class="brand">
         <span class="brand-dot" aria-hidden="true"></span>
-        <span>Khám phá phần cứng</span>
+        <span id="ui-brand">Khám phá phần cứng</span>
       </span>
       <nav id="breadcrumb" class="breadcrumb" aria-label="Đường dẫn cấp độ"></nav>
     </div>
     <div class="topbar-right">
-      <button id="btn-up" class="btn btn-ghost" type="button" hidden>↑ Lên một cấp</button>
+      <button id="btn-overview" class="btn" type="button"><span id="ui-ov-btn">☰ Bản đồ tổng quan</span></button>
+      <button id="btn-up" class="btn btn-ghost" type="button" hidden><span id="ui-up-btn">↑ Lên một cấp</span></button>
+      <button id="btn-lang" class="btn btn-ghost" type="button" aria-label="Switch language">EN</button>
       <button id="btn-theme" class="btn btn-ghost" type="button" aria-label="Đổi giao diện sáng hoặc tối">☾ Tối</button>
     </div>
   </header>
@@ -31,6 +33,7 @@
       <div id="step-banner" class="step-banner" hidden>
         <span id="step-badge" class="step-badge"></span>
         <span id="step-text" class="step-text"></span>
+        <a id="step-ref" class="step-ref" hidden></a>
       </div>
       <div class="stage-canvas-wrap">
         <svg id="stage-svg" viewBox="0 0 960 620" role="img" aria-label="Sơ đồ phần cứng tương tác"></svg>
@@ -43,8 +46,25 @@
     </aside>
   </main>
 
-  <script src="data.js"></script>
-  <script src="scenes.js"></script>
+  <dialog id="overview-dialog" class="ov-dialog" aria-labelledby="ov-title">
+    <div class="ov-head">
+      <div>
+        <h2 id="ov-title">Bản đồ tổng quan 5 cấp</h2>
+        <p class="ov-sub">Bấm vào bất kỳ linh kiện, mạch số, bộ giả lập 8086 hoặc chip vật lý nào để mở trực tiếp.</p>
+      </div>
+      <button id="ov-close" class="btn" type="button" aria-label="Đóng">✕ Đóng</button>
+    </div>
+    <div class="ov-search-wrap">
+      <input id="ov-search" type="search" placeholder="Tìm nhanh (ví dụ: CPU, 8086, NAND, GPU, DRAM, 74LS08, bàn phím...)" autocomplete="off">
+    </div>
+    <div id="ov-tree" class="ov-tree"></div>
+  </dialog>
+
+  <script src="data-core.js"></script>
+  <script src="data-chips.js"></script>
+  <script src="scenes-hw.js"></script>
+  <script src="scenes-cpu.js"></script>
+  <script src="scenes-8086.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
