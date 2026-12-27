@@ -13,7 +13,6 @@
   const bannerEl = document.getElementById("step-banner");
   const badgeEl = document.getElementById("step-badge");
   const textEl = document.getElementById("step-text");
-  const refEl = document.getElementById("step-ref");
   const btnUp = document.getElementById("btn-up");
   const btnTheme = document.getElementById("btn-theme");
   const btnLang = document.getElementById("btn-lang");
@@ -285,7 +284,7 @@
 
     if (CHIPS[id]) {
       renderInfoChip(CHIPS[id]);
-      cleanup = SCENES.ic({ svg: svgEl, controls: controlsEl, banner: bannerEl, badge: badgeEl, stepText: textEl, stepRef: refEl, chip: CHIPS[id], lang: lang }) || function () {};
+      cleanup = SCENES.ic({ svg: svgEl, controls: controlsEl, banner: bannerEl, badge: badgeEl, stepText: textEl, chip: CHIPS[id], lang: lang }) || function () {};
       return;
     }
 
@@ -294,7 +293,7 @@
     const liveBox = document.getElementById("live-panel");
     const sceneFn = SCENES[node.scene] || SCENES.detail;
     cleanup = sceneFn({
-      svg: svgEl, controls: controlsEl, banner: bannerEl, badge: badgeEl, stepText: textEl, stepRef: refEl,
+      svg: svgEl, controls: controlsEl, banner: bannerEl, badge: badgeEl, stepText: textEl,
       liveBox: liveBox, node: node, lang: lang, go: go,
       bindZoom: function () {
         svgEl.querySelectorAll("[data-go]").forEach(function (el) {

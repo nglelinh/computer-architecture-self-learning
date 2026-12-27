@@ -221,13 +221,10 @@
       `;
 
       ctx.banner.hidden = false;
-      ctx.badge.textContent = "8086 IP=" + state.regs.IP;
+      ctx.badge.textContent = "8086 IP=" + state.regs.IP + " ↗";
+      ctx.badge.href = "../contents/" + ctx.lang + "/chapter02/";
+      ctx.badge.title = (en ? "Open lesson: " : "Xem bài học: ") + window.EXPLORE_CHAPTERS["02"][ctx.lang];
       ctx.stepText.textContent = state.lastMsg;
-      if (ctx.stepRef) {
-        ctx.stepRef.hidden = false;
-        ctx.stepRef.href = "../contents/" + ctx.lang + "/chapter02/";
-        ctx.stepRef.textContent = (en ? "→ Lesson: " : "→ Xem bài học: ") + window.EXPLORE_CHAPTERS["02"][ctx.lang];
-      }
     }
 
     // Live editor inside right pane
