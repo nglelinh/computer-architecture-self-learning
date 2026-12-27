@@ -1,0 +1,17 @@
+---
+description: Quy ước viết bài cho khóa Kiến trúc Máy tính và Hệ điều hành
+alwaysApply: true
+---
+
+# Bài học Kiến trúc Máy tính và Hệ điều hành
+
+Đọc `PLAN.md` trước khi viết bài.
+
+- Ít lý thuyết hàn lâm chung chung. Tập trung vào ý tưởng giải quyết vấn đề thực tế và thực hành.
+- Mỗi bài theo thứ tự: vấn đề thực tế mở đầu; cơ chế phần cứng hoặc hệ điều hành và đánh đổi khi thiết kế; số liệu ước lượng nhanh; thí nghiệm chạy được (mã C hoặc lệnh Linux/QEMU chính xác, kèm kết quả mẫu); lỗi thường gặp; hộp ngắn "Trong hệ thống ML" chỉ khi phù hợp; bài tập ngắn bắt đầu thẳng từ Tầng 1.
+- Công cụ thực hành: C, assembly RISC-V và x86-64, `objdump`, `gdb`, `perf`, `strace`, `valgrind`/`cachegrind`, `/proc`, `mmap`, QEMU/xv6-riscv, namespace/cgroup, thí nghiệm `fsync`. Chạy thật trong Docker image `ca-os-lab` trước khi đưa kết quả vào bài.
+- Liên hệ ML/LLM đặt tự nhiên ở chỗ phù hợp, giữ khóa học là khóa dùng chung.
+- Chương bảo mật chỉ trình bày cơ chế và phòng thủ, không có mã khai thác.
+- Mỗi chương kết thúc bằng một bài **Thực hành chương** / **Chapter Practice**. Lab nằm trong `labs/`.
+- Mỗi bài có đủ bản `vi` và `en`, cùng `chapter` và `order`.
+- Không hiện thời gian đọc, mục lục bài viết tự sinh, dòng phiên bản, tiến độ, link GitHub hay thông tin cá nhân trên trang.

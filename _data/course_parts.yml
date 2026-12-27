@@ -1,12 +1,26 @@
-# Optional: group chapters into parts in the sidebar.
-# Leave `parts` empty (or delete this file) for a flat chapter list.
-# Lessons are NOT listed here: the sidebar reads posts and sorts them by `order`.
-#
-# parts:
-#   - title_vi: "Phần I: Nền tảng"
-#     title_en: "Part I: Foundations"
-#     chapters: [0, 1, 2]
-#   - title_vi: "Phần II: ..."
-#     title_en: "Part II: ..."
-#     chapters: [3, 4]
-parts: []
+# Nhóm chương thành các phần trên thanh bên.
+parts:
+  - title_vi: "Phần I — Từ chương trình C đến lệnh máy"
+    title_en: "Part I — From C Programs to Machine Instructions"
+    chapters: [0, 1, 2]
+  - title_vi: "Phần II — Bộ xử lý"
+    title_en: "Part II — The Processor"
+    chapters: [3, 4]
+  - title_vi: "Phần III — Bộ nhớ"
+    title_en: "Part III — Memory"
+    chapters: [5, 6]
+  - title_vi: "Phần IV — Ranh giới phần cứng và hệ điều hành"
+    title_en: "Part IV — The Hardware/OS Boundary"
+    chapters: [7, 8]
+  - title_vi: "Phần V — Nhân hệ điều hành và ảo hóa"
+    title_en: "Part V — The OS Kernel and Virtualization"
+    chapters: [9, 10, 11]
+  - title_vi: "Phần VI — Đồng thời"
+    title_en: "Part VI — Concurrency"
+    chapters: [12]
+  - title_vi: "Phần VII — Lưu trữ và I/O"
+    title_en: "Part VII — Storage and I/O"
+    chapters: [13]
+  - title_vi: "Phần VIII — Hệ thống hiện đại"
+    title_en: "Part VIII — Modern Systems"
+    chapters: [14, 15, 16]

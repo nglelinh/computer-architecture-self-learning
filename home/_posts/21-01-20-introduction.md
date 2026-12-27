@@ -1,50 +1,22 @@
 ---
 layout: post
 title: introduction
-order: 3
+order: 1
 chapter: home
 ---
 
-# Welcome to [Your Course Name]
+# Kiến trúc Máy tính và Hệ điều hành
 
-This course provides comprehensive coverage of [your subject area]. Whether you're a beginner or looking to deepen your knowledge, this course will guide you through the essential concepts and practical applications.
+Một chương trình C chạy chậm, bị treo, bị "Killed" hay mất dữ liệu khi mất điện thường không phải vì thuật toán sai, mà vì cách CPU thực thi lệnh, cách dữ liệu đi qua cache và bộ nhớ, hoặc cách hệ điều hành quản lý tiến trình, bộ nhớ và thiết bị. Khóa học giải thích các cơ chế đó qua những vấn đề thực tế, và mỗi bài có thí nghiệm để tự chạy và đo.
 
-## What You'll Learn
+Khóa học đi từ mã máy và assembly, pipeline, cache và bộ nhớ ảo, qua ranh giới giữa phần cứng và hệ điều hành, đến tiến trình, lập lịch, kernel xv6 trên RISC-V, luồng và đồng bộ, hệ thống tệp, container, đo hiệu năng và bảo mật hệ thống. Thực hành dùng C, assembly RISC-V và x86-64, cùng các công cụ `objdump`, `gdb`, `perf`, `strace`, `valgrind`, `/proc`, QEMU và Docker.
 
-Throughout this course, you will:
+## Kiến thức cần có
 
-- Gain a solid understanding of fundamental concepts in [your subject]
-- Learn practical techniques and methodologies
-- Apply theoretical knowledge to real-world problems
-- Develop critical thinking and problem-solving skills
+- C: con trỏ, mảng, struct.
+- Dùng được terminal Linux.
+- Toán rời rạc cơ bản.
 
-## Course Structure
+## Cấu trúc
 
-The course is organized into chapters, each focusing on a specific topic. You can navigate through the content using the sidebar menu. Each chapter includes:
-
-- **Theoretical explanations** with clear examples
-- **Mathematical formulations** (where applicable)
-- **Practical exercises** to reinforce learning
-- **Real-world applications** and case studies
-
-## Prerequisites
-
-To get the most out of this course, you should have:
-
-- Basic knowledge of [prerequisite 1]
-- Familiarity with [prerequisite 2]
-- [Any other prerequisites]
-
-## How to Use This Course
-
-1. Start with Chapter 0 for an overview
-2. Progress through chapters sequentially or jump to topics of interest
-3. Complete exercises to test your understanding
-4. Refer to the reference materials for deeper exploration
-
-## Support and Feedback
-
-If you have questions or feedback, please:
-- Join our community discussions
-
-Let's begin your learning journey!
+Khóa học có 17 chương, từ Chương 00 đến Chương 16, chia thành tám phần. Mỗi chương gồm các bài chính và một bài cuối chương **Thực hành chương**. Phần lab thực hành gồm 10 bài, từ thao tác bit đến phân tích một workload kiểu huấn luyện trong container.

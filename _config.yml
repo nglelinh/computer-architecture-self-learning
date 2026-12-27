@@ -1,14 +1,14 @@
 # ─────────────────────────────────────────────────────────────────────
-# New course? Change the lines marked CHANGE ME (see README.md checklist).
+# Kiến trúc Máy tính và Hệ điều hành / Computer Architecture and Operating Systems
 # ─────────────────────────────────────────────────────────────────────
 
 # Setup
-title:               "Your Course Title"                      # CHANGE ME
-description:         'Your Course Description'                # CHANGE ME
+title:               "Computer Architecture and Operating Systems"
+description:         'Kiến trúc Máy tính và Hệ điều hành / Computer Architecture and Operating Systems: từ mã máy, pipeline, cache và bộ nhớ ảo đến tiến trình, đồng thời, hệ thống tệp và container'
 url:                 https://nglelinh.github.io               # CHANGE ME if the repo is not under nglelinh
-baseurl:             '/your-repo-name'                        # CHANGE ME: '/<repo-name>'
-imgurl:              https://nglelinh.github.io/your-repo-name/img   # CHANGE ME
-repository:          nglelinh/your-repo-name                  # CHANGE ME: GitHub "owner/repo" (header link)
+baseurl:             '/computer-architecture-self-learning'
+imgurl:              /img
+repository:          nglelinh/computer-architecture-self-learning
 paginate:            5
 permalink:           pretty
 
@@ -21,8 +21,8 @@ parallel_localization: true
 # UI strings. `{% t key %}` picks the string for the page's `lang`.
 t:
   en:
-    title: "Your Course Title"                                 # CHANGE ME
-    description: "Your Course Description"                     # CHANGE ME
+    title: "Computer Architecture and Operating Systems"
+    description: "Computer architecture and operating systems: machine code, pipelines, caches, virtual memory, processes, concurrency, file systems and containers"
     home: "Home"
     chapters: "Chapters"
     language: "Language"
@@ -39,8 +39,8 @@ t:
     content_updating: "Content is being updated..."
     open_interactive: "Open the interactive in a new window"
   vi:
-    title: "Tên khoá học"                                      # CHANGE ME
-    description: "Mô tả khoá học"                              # CHANGE ME
+    title: "Kiến trúc Máy tính và Hệ điều hành"
+    description: "Kiến trúc máy tính và hệ điều hành: mã máy, pipeline, cache, bộ nhớ ảo, tiến trình, đồng thời, hệ thống tệp và container"
     home: "Trang chủ"
     chapters: "Các chương"
     language: "Ngôn ngữ"
