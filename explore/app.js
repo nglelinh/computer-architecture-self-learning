@@ -277,7 +277,6 @@
     btnUp.onclick = function () { if (parentId) go(parentId); };
 
     bannerEl.hidden = true;
-    if (refEl) refEl.hidden = true;
     controlsEl.innerHTML = "";
     renderBreadcrumb(id);
     renderChipbar(id);
