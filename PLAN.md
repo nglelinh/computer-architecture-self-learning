@@ -308,6 +308,25 @@ Các link đã kiểm tra trả về HTTP 200 ngày 27/12/2026.
 | Compiler Explorer | https://godbolt.org/ | Chương 02, 03 |
 | ThreadSanitizer | https://clang.llvm.org/docs/ThreadSanitizer.html | Chương 12 |
 | Cachegrind | https://valgrind.org/docs/manual/cg-manual.html | Chương 05 |
+| Inside the Computer (Ayan Sarkar) | https://ayan-1829.github.io/inside-the-computer/ | Cảm hứng giao diện khám phá `/explore/` |
+
+
+## 6b. Trình khám phá phần cứng `/explore/` và minh họa tương tác (Phương án C)
+
+Ngoài 17 chương bài học song ngữ, khóa học có hai lớp minh họa tương tác tự xây dựng hoàn toàn bằng HTML/CSS/JS/SVG thuần (không phụ thuộc thư viện ngoài, không sao chép mã hay hình từ nguồn tham khảo):
+
+1. **Trang khám phá phóng to tiếng Việt (`/explore/`):** bố cục hai khung (khung trái là sơ đồ SVG có thể bấm phóng to sâu dần 4 cấp, khung phải giải thích ngắn theo 5 mục cố định: *Nó là gì?*, *Hoạt động ra sao?*, *Tại sao quan trọng?*, *Thông số thực tế*, *Liên kết bài học*). Gồm:
+   - Cấp 0: Toàn bộ máy tính + chuỗi khởi động 9 bước (Chạy / Từng bước).
+   - Cấp 1: Bo mạch chủ (Mainboard) kết nối CPU, RAM, GPU, SSD, chipset và xung nhịp.
+   - Cấp 2: CPU (animation 7 bước + mô phỏng Fetch–Decode–Execute), GPU (SM, Tensor Core, HBM, luồng song song), RAM & Cache (DRAM cell + refresh, SRAM, cache line 64B, thang độ trễ), SSD (controller, DRAM buffer, NAND, đọc tuần tự vs ngẫu nhiên).
+   - Cấp 3: 7 cổng logic kèm bảng chân trị sống, bộ cộng toàn phần (Full Adder) có chế độ chạy chậm, ALU 4-bit kèm cờ Z/C/V/N, thanh ghi 4-bit có nút xung Clock.
+2. **Widget tương tác nhúng trong bài học (`interactives/chapterXX/`):** nhúng trực tiếp bằng `interactive-frame.html`, hỗ trợ tiếng Việt và tiếng Anh:
+   - **Chương 01:** `interactives/chapter01/bit-float-explorer.html` — công tắc bit, endianness, bù hai 8-bit và tràn số, giải mã bit FP32/FP16/BF16.
+   - **Chương 02:** bộ giả lập lệnh đơn giản, ALU, thanh ghi, barrel shifter (triển khai ở giai đoạn tiếp theo).
+   - **Chương 03:** `interactives/chapter03/cpu-pipeline-stepper.html` — pipeline 5 tầng, data hazard (stall vs forwarding), control hazard (flush).
+   - **Chương 04:** mô phỏng Roofline & Warp/Tensor Core (giai đoạn tiếp theo).
+   - **Chương 05:** `interactives/chapter05/cache-line-explorer.html` — duyệt ma trận theo hàng vs theo cột trên lưới cache line, đếm hit/miss và chu kỳ.
+   - **Chương 06, 07, 10, 13:** dịch địa chỉ bảng trang/TLB, ngắt & syscall, DRAM refresh/RowHammer, so sánh đọc tuần tự vs ngẫu nhiên trên SSD/HDD (giai đoạn tiếp theo).
 
 ## 7. Lộ trình triển khai
 

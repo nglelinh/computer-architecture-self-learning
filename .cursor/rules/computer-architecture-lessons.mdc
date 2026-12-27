@@ -15,3 +15,5 @@ alwaysApply: true
 - Mỗi chương kết thúc bằng một bài **Thực hành chương** / **Chapter Practice**. Lab nằm trong `labs/`.
 - Mỗi bài có đủ bản `vi` và `en`, cùng `chapter` và `order`.
 - Không hiện thời gian đọc, mục lục bài viết tự sinh, dòng phiên bản, tiến độ, link GitHub hay thông tin cá nhân trên trang.
+- Minh họa tương tác theo Phương án C: mục `/explore/` cung cấp trình khám phá phần cứng phóng to hai khung bằng tiếng Việt; các bài học nhúng widget HTML/CSS/JS/SVG tự chứa trong `interactives/chapterXX/*.html` qua `{% include interactive-frame.html ... %}`.
+- Toàn bộ mã, hình SVG và văn bản minh họa phải tự viết mới hoàn toàn, không sao chép mã hay hình từ nguồn ngoài; không phụ thuộc CDN bên thứ ba trong widget.

@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>5-Stage CPU Pipeline &amp; Hazard Stepper</title>
+  <style>
+    :root {
+      --bg: #f8fafc; --card: #ffffff; --card-2: #f1f5f9; --border: #cbd5e1;
+      --ink: #0f172a; --ink-2: #334155; --ink-3: #64748b;
+      --accent: #059669; --accent-soft: rgba(16,185,129,0.12);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 14px; font-family: var(--ui); background: var(--bg); color: var(--ink); font-size: 14px; }
+    .bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .grp { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .btn {
+      font-family: var(--ui); font-size: 12.5px; font-weight: 600; padding: 6px 11px;
+      border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--ink-2); cursor: pointer;
+    }
+    .btn:hover { border-color: var(--accent); color: var(--accent); }
+    .btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+    .banner {
+      background: var(--accent-soft); border: 1px solid rgba(5,150,105,0.28); border-radius: 9px;
+      padding: 8px 12px; margin-bottom: 10px; font-size: 13.5px;
+    }
+    .stats { display: flex; gap: 14px; flex-wrap: wrap; font-family: var(--mono); font-size: 13px; margin-bottom: 8px; }
+    .grid-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 12.5px; }
+    th, td { border: 1px solid var(--border); padding: 6px 7px; text-align: center; min-width: 48px; }
+    th { background: var(--card-2); font-family: var(--ui); }
+    td.asm { text-align: left; font-weight: 700; min-width: 155px; background: var(--card-2); }
+    .st-IF  { background: #dbeafe; color: #1e40af; font-weight: 700; }
+    .st-ID  { background: #fef3c7; color: #92400e; font-weight: 700; }
+    .st-EX  { background: #d1fae5; color: #065f46; font-weight: 700; }
+    .st-MEM { background: #ede9fe; color: #5b21b6; font-weight: 700; }
+    .st-WB  { background: #e2e8f0; color: #0f172a; font-weight: 700; }
+    .st-STL { background: #fee2e2; color: #991b1b; font-weight: 700; }
+    .st-FLS { background: #fecaca; color: #7f1d1d; text-decoration: line-through; }
+    th.cur-col, td.cur-col { outline: 2.5px solid var(--accent); outline-offset: -2px; }
+    svg { width: 100%; height: 132px; display: block; }
+  </style>
+</head>
+<body>
+  <div class="bar">
+    <div class="grp" id="scenario-btns"></div>
+    <div class="grp">
+      <button class="btn active" id="btn-play" type="button"></button>
+      <button class="btn" id="btn-step" type="button"></button>
+      <button class="btn" id="btn-reset" type="button"></button>
+      <button class="btn" id="btn-lang" type="button">EN</button>
+    </div>
+  </div>
+
+  <div class="banner" id="banner"></div>
+
+  <div class="card">
+    <div class="stats" id="stats"></div>
+    <svg id="dp-svg" viewBox="0 0 900 140" role="img" aria-label="5-stage datapath"></svg>
+  </div>
+
+  <div class="card grid-wrap">
+    <table id="pipe-table"></table>
+  </div>
+
+  <script>
+  (function () {
+    const params = new URLSearchParams(location.search);
+    let lang = params.get("lang") === "en" ? "en" : "vi";
+
+    const SCENARIOS = {
+      clean: {
+        name: { vi: "Không hazard", en: "No Hazard" },
+        maxCycle: 8,
+        fwdCycle: -1,
+        instrs: [
+          { asm: "add x1, x2, x3",  stages: ["IF","ID","EX","MEM","WB"] },
+          { asm: "sub x4, x5, x6",  stages: ["",  "IF","ID","EX","MEM","WB"] },
+          { asm: "and x7, x8, x9",  stages: ["",  "",  "IF","ID","EX","MEM","WB"] },
+          { asm: "or  x10, x11, x12", stages: ["","","","IF","ID","EX","MEM","WB"] }
+        ],
+        notes: {
+          vi: "4 lệnh độc lập gối đầu nhau: sau khi nạp đầy pipeline, mỗi chu kỳ hoàn thành đúng 1 lệnh (IPC tiến tới 1).",
+          en: "4 independent instructions overlap smoothly: once filled, the pipeline retires 1 instruction per cycle."
+        }
+      },
+      stall: {
+        name: { vi: "Data Hazard (Stall)", en: "Data Hazard (Stall)" },
+        maxCycle: 9,
+        fwdCycle: -1,
+        instrs: [
+          { asm: "add x1, x2, x3", stages: ["IF","ID","EX","MEM","WB"] },
+          { asm: "sub x4, x1, x5", stages: ["",  "IF","STL","STL","ID","EX","MEM","WB"] },
+          { asm: "and x6, x7, x8", stages: ["",  "",  "",   "",   "IF","ID","EX","MEM","WB"] }
+        ],
+        notes: {
+          vi: "Lệnh sub cần x1 từ lệnh add trước đó. Không có forwarding, CPU phải chèn 2 chu kỳ Stall chờ add ghi WB xong → mất 9 chu kỳ cho 3 lệnh.",
+          en: "sub depends on x1 produced by add. Without forwarding, the pipeline inserts 2 stall bubbles waiting for WB, taking 9 cycles for 3 instructions."
+        }
+      },
+      forward: {
+        name: { vi: "Data Hazard + Forwarding", en: "Data Hazard + Forwarding" },
+        maxCycle: 7,
+        fwdCycle: 4,
+        instrs: [
+          { asm: "add x1, x2, x3", stages: ["IF","ID","EX","MEM","WB"] },
+          { asm: "sub x4, x1, x5", stages: ["",  "IF","ID","EX","MEM","WB"] },
+          { asm: "and x6, x7, x8", stages: ["",  "",  "IF","ID","EX","MEM","WB"] }
+        ],
+        notes: {
+          vi: "Nhờ đường truyền tắt Forwarding (EX→EX) ở chu kỳ 4, kết quả x1 đi thẳng từ đầu ra ALU của add sang đầu vào ALU của sub: 0 chu kỳ stall!",
+          en: "With EX→EX forwarding in cycle 4, x1 bypasses directly from add's ALU output into sub's ALU input: zero stall cycles!"
+        }
+      },
+      branch: {
+        name: { vi: "Control Hazard (Flush)", en: "Control Hazard (Flush)" },
+        maxCycle: 8,
+        fwdCycle: -1,
+        instrs: [
+          { asm: "beq x1, x2, L1", stages: ["IF","ID","EX","MEM","WB"] },
+          { asm: "add x3, x4, x5 (sai)", stages: ["", "IF","ID","FLS"] },
+          { asm: "sub x6, x7, x8 (sai)", stages: ["", "",  "IF","FLS"] },
+          { asm: "L1: or x9, x1, x2", stages: ["", "",  "",  "IF","ID","EX","MEM","WB"] }
+        ],
+        notes: {
+          vi: "Dự đoán nhánh sai: đến chu kỳ 3 ở tầng EX mới biết nhánh rẽ sang L1. Hai lệnh đã nạp sẵn bị hủy (Flush), tốn 2 chu kỳ phạt.",
+          en: "Branch misprediction: the branch outcome resolves in EX at cycle 3, flushing the two speculatively fetched instructions (2-cycle penalty)."
+        }
+      }
+    };
+
+    let curKey = "forward";
+    let cycle = 1;
+    let timer = null;
+
+    function stop() {
+      if (timer) { clearInterval(timer); timer = null; }
+      syncButtons();
+    }
+
+    function syncButtons() {
+      document.getElementById("btn-lang").textContent = lang === "vi" ? "EN" : "VI";
+      document.getElementById("btn-play").textContent = timer
+        ? (lang === "vi" ? "❚❚ Dừng" : "❚❚ Pause")
+        : (lang === "vi" ? "▶ Chạy" : "▶ Play");
+      document.getElementById("btn-step").textContent = lang === "vi" ? "Chu kỳ kế →" : "Next Cycle →";
+      document.getElementById("btn-reset").textContent = lang === "vi" ? "Đặt lại" : "Reset";
+    }
+
+    function renderDatapath(sc) {
+      const stages = ["IF", "ID", "EX", "MEM", "WB"];
+      const active = {};
+      sc.instrs.forEach(function (ins) {
+        const st = ins.stages[cycle - 1];
+        if (st && stages.indexOf(st) >= 0) active[st] = ins.asm.split(" ")[0];
+      });
+      const showFwd = (sc.fwdCycle === cycle);
+      let html = "";
+      stages.forEach(function (st, i) {
+        const x = 35 + i * 172;
+        const on = Boolean(active[st]);
+        html += '<rect x="' + x + '" y="36" width="136" height="68" rx="10" fill="' + (on ? "#059669" : "#f1f5f9") + '" stroke="' + (on ? "#047857" : "#94a3b8") + '" stroke-width="2"/>';
+        html += '<text x="' + (x + 68) + '" y="65" text-anchor="middle" fill="' + (on ? "#fff" : "#0f172a") + '" font-size="16" font-weight="700" font-family="ui-monospace,monospace">' + st + "</text>";
+        html += '<text x="' + (x + 68) + '" y="88" text-anchor="middle" fill="' + (on ? "#d1fae5" : "#64748b") + '" font-size="12" font-family="ui-monospace,monospace">' + (active[st] || "—") + "</text>";
+        if (i < 4) {
+          html += '<line x1="' + (x + 136) + '" y1="70" x2="' + (x + 172) + '" y2="70" stroke="#94a3b8" stroke-width="2.5"/>';
+        }
+      });
+      if (showFwd) {
+        html += '<path d="M 615 36 C 615 6, 445 6, 445 36" fill="none" stroke="#d97706" stroke-width="3.5" stroke-dasharray="7 4"/>';
+        html += '<text x="530" y="18" text-anchor="middle" fill="#b45309" font-size="12" font-weight="700">Forwarding EX → EX (x1)</text>';
+      }
+      document.getElementById("dp-svg").innerHTML = html;
+    }
+
+    function render() {
+      const sc = SCENARIOS[curKey];
+      document.getElementById("banner").textContent = sc.notes[lang];
+
+      const retired = sc.instrs.filter(function (ins) {
+        const idx = ins.stages.indexOf("WB");
+        return idx >= 0 && (idx + 1) <= cycle;
+      }).length;
+      const cpi = retired > 0 ? (cycle / retired).toFixed(2) : "—";
+      document.getElementById("stats").innerHTML =
+        "<span><b>" + (lang === "vi" ? "Chu kỳ" : "Cycle") + ":</b> " + cycle + " / " + sc.maxCycle + "</span>" +
+        "<span><b>" + (lang === "vi" ? "Đã hoàn tất (WB)" : "Retired (WB)") + ":</b> " + retired + "</span>" +
+        "<span><b>CPI:</b> " + cpi + "</span>";
+
+      renderDatapath(sc);
+
+      let tbl = "<thead><tr><th>" + (lang === "vi" ? "Lệnh (RISC-V)" : "Instruction") + "</th>";
+      for (let c = 1; c <= sc.maxCycle; c++) {
+        tbl += '<th class="' + (c === cycle ? "cur-col" : "") + '">C' + c + "</th>";
+      }
+      tbl += "</tr></thead><tbody>";
+      sc.instrs.forEach(function (ins) {
+        tbl += '<tr><td class="asm">' + ins.asm + "</td>";
+        for (let c = 1; c <= sc.maxCycle; c++) {
+          const st = ins.stages[c - 1] || "";
+          const shown = c <= cycle ? st : "";
+          const cls = (shown ? "st-" + shown + " " : "") + (c === cycle ? "cur-col" : "");
+          tbl += '<td class="' + cls.trim() + '">' + shown + "</td>";
+        }
+        tbl += "</tr>";
+      });
+      tbl += "</tbody>";
+      document.getElementById("pipe-table").innerHTML = tbl;
+      syncButtons();
+    }
+
+    function renderScenarioBtns() {
+      const wrap = document.getElementById("scenario-btns");
+      wrap.innerHTML = "";
+      Object.keys(SCENARIOS).forEach(function (k) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "btn" + (k === curKey ? " active" : "");
+        b.textContent = SCENARIOS[k].name[lang];
+        b.onclick = function () { stop(); curKey = k; cycle = 1; renderScenarioBtns(); render(); };
+        wrap.appendChild(b);
+      });
+    }
+
+    document.getElementById("btn-step").onclick = function () {
+      stop();
+      const sc = SCENARIOS[curKey];
+      cycle = cycle >= sc.maxCycle ? 1 : cycle + 1;
+      render();
+    };
+    document.getElementById("btn-play").onclick = function () {
+      if (timer) { stop(); return; }
+      const sc = SCENARIOS[curKey];
+      if (cycle >= sc.maxCycle) cycle = 1;
+      render();
+      timer = setInterval(function () {
+        if (cycle >= SCENARIOS[curKey].maxCycle) { stop(); }
+        else { cycle++; render(); }
+      }, 950);
+      syncButtons();
+    };
+    document.getElementById("btn-reset").onclick = function () { stop(); cycle = 1; render(); };
+    document.getElementById("btn-lang").onclick = function () {
+      lang = lang === "vi" ? "en" : "vi";
+      renderScenarioBtns();
+      render();
+    };
+
+    renderScenarioBtns();
+    render();
+  })();
+  </script>
+</body>
+</html>

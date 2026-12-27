@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bit, Endianness, Two's Complement &amp; FP32/FP16/BF16 Explorer</title>
+  <style>
+    :root {
+      --bg: #f8fafc; --card: #ffffff; --card-2: #f1f5f9; --border: #cbd5e1;
+      --ink: #0f172a; --ink-2: #334155; --ink-3: #64748b;
+      --accent: #059669; --accent-soft: rgba(16,185,129,0.12);
+      --sign: #dc2626; --exp: #2563eb; --man: #059669; --warn: #d97706;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 14px; font-family: var(--ui); background: var(--bg); color: var(--ink); font-size: 14px; }
+    .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .btn {
+      font-family: var(--ui); font-size: 13px; font-weight: 600; padding: 6px 12px;
+      border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--ink-2); cursor: pointer;
+    }
+    .btn:hover { border-color: var(--accent); color: var(--accent); }
+    .btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+    .card h3 { margin: 0 0 8px; font-size: 15px; }
+    .muted { color: var(--ink-3); font-size: 13px; margin: 0 0 10px; }
+    .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+    input[type="text"], input[type="number"] {
+      font-family: var(--mono); font-size: 14px; padding: 6px 10px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--card); color: var(--ink);
+    }
+    .bits { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0; }
+    .bit {
+      width: 26px; height: 34px; border-radius: 6px; border: 1px solid var(--border);
+      font-family: var(--mono); font-size: 14px; font-weight: 700; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background: var(--card-2); color: var(--ink-2); user-select: none;
+    }
+    .bit.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .bit.sign { border-color: var(--sign); }
+    .bit.sign.on { background: var(--sign); color: #fff; }
+    .bit.exp { border-color: var(--exp); }
+    .bit.exp.on { background: var(--exp); color: #fff; }
+    .bit.man { border-color: var(--man); }
+    .bit.man.on { background: var(--man); color: #fff; }
+    .bit-idx { font-size: 9px; opacity: 0.7; line-height: 1; }
+    .byte-gap { margin-right: 8px; }
+    .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+    .stat { background: var(--card-2); border-radius: 9px; padding: 10px 12px; }
+    .stat-k { font-size: 11.5px; color: var(--ink-3); text-transform: uppercase; font-weight: 700; }
+    .stat-v { font-family: var(--mono); font-size: 16px; font-weight: 700; margin-top: 2px; word-break: break-all; }
+    .mem-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+    .mem-cell {
+      flex: 1; min-width: 78px; border: 1px solid var(--border); border-radius: 8px; padding: 8px; text-align: center; background: var(--card);
+    }
+    .mem-addr { font-family: var(--mono); font-size: 11px; color: var(--ink-3); }
+    .mem-val { font-family: var(--mono); font-size: 16px; font-weight: 700; color: var(--accent); margin-top: 2px; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .badge-ok { background: var(--accent-soft); color: var(--accent); }
+    .badge-warn { background: rgba(220,38,38,0.12); color: var(--sign); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink); }
+    th, td { padding: 6px 8px; text-align: left; border-bottom: 1px solid var(--border); font-family: var(--mono); }
+    th { font-family: var(--ui); background: var(--card-2); }
+    .legend { display: flex; gap: 12px; font-size: 12px; margin-bottom: 6px; flex-wrap: wrap; }
+    .dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: middle; }
+  </style>
+</head>
+<body>
+  <div class="top">
+    <div class="tabs">
+      <button class="btn active" data-tab="fp" id="tab-fp"></button>
+      <button class="btn" data-tab="twos" id="tab-twos"></button>
+      <button class="btn" data-tab="endian" id="tab-endian"></button>
+    </div>
+    <button class="btn" id="btn-lang" type="button">EN</button>
+  </div>
+
+  <!-- TAB 1: FP32 / FP16 / BF16 -->
+  <div id="pane-fp">
+    <div class="card">
+      <div class="row">
+        <button class="btn active" data-fmt="FP32">FP32 (1+8+23)</button>
+        <button class="btn" data-fmt="BF16">BF16 (1+8+7)</button>
+        <button class="btn" data-fmt="FP16">FP16 (1+5+10)</button>
+        <input id="fp-input" type="text" value="3.1415927" style="width:140px" aria-label="Decimal value">
+        <button class="btn" id="fp-apply" type="button"></button>
+      </div>
+      <div class="row" id="fp-presets"></div>
+      <div class="legend" id="fp-legend"></div>
+      <div class="bits" id="fp-bits"></div>
+      <div class="grid2" style="margin-top:10px">
+        <div class="stat"><div class="stat-k" id="k-fp-val"></div><div class="stat-v" id="v-fp-val"></div></div>
+        <div class="stat"><div class="stat-k" id="k-fp-hex"></div><div class="stat-v" id="v-fp-hex"></div></div>
+        <div class="stat"><div class="stat-k" id="k-fp-formula"></div><div class="stat-v" id="v-fp-formula" style="font-size:13px"></div></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3 id="h-fp-cmp"></h3>
+      <table>
+        <thead><tr><th id="th-fmt"></th><th id="th-enc"></th><th id="th-err"></th><th id="th-note"></th></tr></thead>
+        <tbody id="fp-cmp-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TAB 2: TWO'S COMPLEMENT 8-BIT -->
+  <div id="pane-twos" hidden>
+    <div class="card">
+      <h3 id="h-twos"></h3>
+      <p class="muted" id="p-twos"></p>
+      <div class="bits" id="twos-bits"></div>
+      <div class="grid2" style="margin-top:10px">
+        <div class="stat"><div class="stat-k" id="k-u8"></div><div class="stat-v" id="v-u8"></div></div>
+        <div class="stat"><div class="stat-k" id="k-i8"></div><div class="stat-v" id="v-i8"></div></div>
+        <div class="stat"><div class="stat-k">Hex</div><div class="stat-v" id="v-h8"></div></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3 id="h-add8"></h3>
+      <div class="row">
+        <label>A: <input id="add-a" type="number" min="-128" max="127" value="127" style="width:78px"></label>
+        <label>B: <input id="add-b" type="number" min="-128" max="127" value="1" style="width:78px"></label>
+        <button class="btn" data-add="127,1">127 + 1</button>
+        <button class="btn" data-add="-128,-1">-128 + (-1)</button>
+        <button class="btn" data-add="100,50">100 + 50</button>
+        <button class="btn" data-add="-5,5">-5 + 5</button>
+      </div>
+      <div id="add-result" class="stat"></div>
+    </div>
+  </div>
+
+  <!-- TAB 3: ENDIANNESS -->
+  <div id="pane-endian" hidden>
+    <div class="card">
+      <h3 id="h-end"></h3>
+      <p class="muted" id="p-end"></p>
+      <div class="row">
+        <label>Hex 32-bit: <input id="end-hex" type="text" value="12345678" maxlength="8" style="width:120px"></label>
+        <button class="btn" data-hex="12345678">0x12345678</button>
+        <button class="btn" data-hex="DEADBEEF">0xDEADBEEF</button>
+        <button class="btn" data-hex="00000001">0x00000001</button>
+      </div>
+      <div class="bits" id="end-bits"></div>
+      <div class="grid2" style="margin-top:12px">
+        <div class="stat">
+          <div class="stat-k">Little-Endian (x86-64, RISC-V, ARM)</div>
+          <div class="mem-row" id="mem-le"></div>
+        </div>
+        <div class="stat">
+          <div class="stat-k">Big-Endian (Network Byte Order)</div>
+          <div class="mem-row" id="mem-be"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    const params = new URLSearchParams(location.search);
+    let lang = params.get("lang") === "en" ? "en" : "vi";
+
+    const I18N = {
+      vi: {
+        tabFp: "Số thực FP32 / FP16 / BF16", tabTwos: "Số nguyên bù hai 8-bit", tabEnd: "Bit & Endianness",
+        apply: "Chuyển sang bit", kVal: "Giá trị giải mã", kHex: "Mã Hex", kForm: "Công thức bit",
+        hCmp: "So sánh cùng giá trị trên FP32, BF16 và FP16 (liên hệ huấn luyện LLM)",
+        thFmt: "Định dạng", thEnc: "Giá trị lưu được", thErr: "Sai số tuyệt đối", thNote: "Nhận xét",
+        sign: "Dấu (Sign)", exp: "Số mũ (Exponent)", man: "Phần trị (Mantissa)",
+        hTwos: "Công tắc 8 bit: Không dấu (uint8) và Bù hai có dấu (int8)",
+        pTwos: "Bấm từng bit để thấy bit cao nhất (bit 7) mang trọng số +128 ở uint8 nhưng là -128 ở int8.",
+        kU8: "Không dấu (uint8)", kI8: "Bù hai có dấu (int8)",
+        hAdd8: "Thử phép cộng 8-bit và tràn số (Signed Overflow)",
+        hEnd: "Thứ tự lưu 4 byte trong bộ nhớ (Little-endian vs Big-endian)",
+        pEnd: "Bấm đổi từng bit hoặc nhập mã hex 32-bit. Máy x86-64 và RISC-V lưu byte thấp nhất ở địa chỉ nhỏ nhất.",
+        ovfYes: "TRÀN SỐ CÓ DẤU (Overflow)", ovfNo: "Không tràn số có dấu",
+        noteOk: "Chính xác / sai số nhỏ", noteInf: "Tràn sang Infinity (cần loss scaling)", noteZero: "Underflow về 0", noteNan: "NaN"
+      },
+      en: {
+        tabFp: "FP32 / FP16 / BF16", tabTwos: "8-bit Two's Complement", tabEnd: "Bits & Endianness",
+        apply: "Encode", kVal: "Decoded Value", kHex: "Hex", kForm: "Bit Formula",
+        hCmp: "Same value across FP32, BF16 and FP16 (LLM training context)",
+        thFmt: "Format", thEnc: "Represented Value", thErr: "Abs Error", thNote: "Note",
+        sign: "Sign", exp: "Exponent", man: "Mantissa",
+        hTwos: "8-bit Switches: Unsigned (uint8) vs Signed Two's Complement (int8)",
+        pTwos: "Toggle bits to see bit 7 contribute +128 in uint8 versus -128 in int8.",
+        kU8: "Unsigned (uint8)", kI8: "Signed Two's Complement (int8)",
+        hAdd8: "8-bit Addition & Signed Overflow Tester",
+        hEnd: "4-Byte Memory Layout (Little-Endian vs Big-Endian)",
+        pEnd: "Click bits or type a 32-bit hex value. x86-64 and RISC-V store the least significant byte at the lowest address.",
+        ovfYes: "SIGNED OVERFLOW", ovfNo: "No signed overflow",
+        noteOk: "Accurate / small rounding", noteInf: "Overflow to Infinity (needs loss scaling)", noteZero: "Underflow to 0", noteNan: "NaN"
+      }
+    };
+
+    const FMTS = {
+      FP32: { bits: 32, exp: 8, man: 23, bias: 127 },
+      BF16: { bits: 16, exp: 8, man: 7,  bias: 127 },
+      FP16: { bits: 16, exp: 5, man: 10, bias: 15  }
+    };
+
+    let curTab = "fp";
+    let curFmt = "FP32";
+    let fpBits = [];
+    let u8Val = 0b10000001;
+    let u32Val = 0x12345678 >>> 0;
+
+    function floatToBits32(num) {
+      const buf = new ArrayBuffer(4);
+      new DataView(buf).setFloat32(0, num, false);
+      const u = new DataView(buf).getUint32(0, false);
+      const out = [];
+      for (let i = 31; i >= 0; i--) out.push((u >>> i) & 1);
+      return out;
+    }
+
+    function encodeFormat(num, fmtName) {
+      const f = FMTS[fmtName];
+      if (fmtName === "FP32") return floatToBits32(num);
+      if (fmtName === "BF16") {
+        // Round-to-nearest-even from FP32
+        const buf = new ArrayBuffer(4);
+        const dv = new DataView(buf);
+        dv.setFloat32(0, num, false);
+        let u = dv.getUint32(0, false);
+        if (!Number.isNaN(num)) {
+          const lsb = (u >>> 16) & 1;
+          u = (u + 0x7fff + lsb) >>> 0;
+        }
+        const b16 = (u >>> 16) & 0xffff;
+        const out = [];
+        for (let i = 15; i >= 0; i--) out.push((b16 >>> i) & 1);
+        return out;
+      }
+      // FP16
+      const s = (num < 0 || Object.is(num, -0)) ? 1 : 0;
+      if (Number.isNaN(num)) return [0, 1,1,1,1,1, 1,0,0,0,0,0,0,0,0,0];
+      const abs = Math.abs(num);
+      if (!Number.isFinite(abs) || abs >= 65520) return [s, 1,1,1,1,1, 0,0,0,0,0,0,0,0,0,0];
+      if (abs === 0) return [s, 0,0,0,0,0, 0,0,0,0,0,0,0,0,0,0];
+      let e = Math.floor(Math.log2(abs));
+      let expField, manField;
+      if (e < -14) {
+        expField = 0;
+        manField = Math.round(abs / Math.pow(2, -24));
+        if (manField >= 1024) { expField = 1; manField = 0; }
+      } else {
+        expField = e + 15;
+        manField = Math.round((abs / Math.pow(2, e) - 1) * 1024);
+        if (manField >= 1024) { expField++; manField = 0; }
+        if (expField >= 31) { expField = 31; manField = 0; }
+      }
+      const val16 = (s << 15) | (expField << 10) | manField;
+      const out = [];
+      for (let i = 15; i >= 0; i--) out.push((val16 >>> i) & 1);
+      return out;
+    }
+
+    function decodeFormat(bits, fmtName) {
+      const f = FMTS[fmtName];
+      const s = bits[0];
+      let e = 0, m = 0;
+      for (let i = 0; i < f.exp; i++) e = (e << 1) | bits[1 + i];
+      for (let i = 0; i < f.man; i++) m = (m * 2) + bits[1 + f.exp + i];
+      const maxE = (1 << f.exp) - 1;
+      let val, formula;
+      if (e === maxE) {
+        if (m === 0) { val = s ? -Infinity : Infinity; formula = (s ? "-" : "+") + "Infinity (exp = all 1s, man = 0)"; }
+        else { val = NaN; formula = "NaN (exp = all 1s, man != 0)"; }
+      } else if (e === 0) {
+        val = (s ? -1 : 1) * (m / Math.pow(2, f.man)) * Math.pow(2, 1 - f.bias);
+        formula = m === 0 ? (s ? "-0" : "+0") : ("Subnormal: " + (s ? "-" : "+") + "0." + m + " × 2^" + (1 - f.bias));
+      } else {
+        const frac = 1 + m / Math.pow(2, f.man);
+        val = (s ? -1 : 1) * frac * Math.pow(2, e - f.bias);
+        formula = (s ? "-1" : "+1") + " × " + frac.toFixed(6) + " × 2^(" + e + "-" + f.bias + ")";
+      }
+      let hex = "";
+      for (let i = 0; i < bits.length; i += 4) {
+        const n = (bits[i]<<3)|(bits[i+1]<<2)|(bits[i+2]<<1)|bits[i+3];
+        hex += n.toString(16).toUpperCase();
+      }
+      return { val: val, hex: "0x" + hex, formula: formula };
+    }
+
+    function fmtNum(v) {
+      if (Number.isNaN(v)) return "NaN";
+      if (!Number.isFinite(v)) return v > 0 ? "+Infinity" : "-Infinity";
+      if (Object.is(v, -0)) return "-0";
+      if (v === 0) return "0";
+      const a = Math.abs(v);
+      if (a >= 1e6 || a < 1e-4) return v.toExponential(6);
+      return Number(v.toPrecision(7)).toString();
+    }
+
+    function renderFp() {
+      const T = I18N[lang];
+      const f = FMTS[curFmt];
+      const dec = decodeFormat(fpBits, curFmt);
+      document.getElementById("fp-legend").innerHTML =
+        '<span><i class="dot" style="background:var(--sign)"></i>' + T.sign + ' (1)</span>' +
+        '<span><i class="dot" style="background:var(--exp)"></i>' + T.exp + ' (' + f.exp + ')</span>' +
+        '<span><i class="dot" style="background:var(--man)"></i>' + T.man + ' (' + f.man + ')</span>';
+
+      const wrap = document.getElementById("fp-bits");
+      wrap.innerHTML = "";
+      fpBits.forEach(function (bit, i) {
+        const cls = i === 0 ? "sign" : (i <= f.exp ? "exp" : "man");
+        const el = document.createElement("button");
+        el.type = "button";
+        el.className = "bit " + cls + (bit ? " on" : "");
+        el.innerHTML = "<span>" + bit + '</span><span class="bit-idx">' + (f.bits - 1 - i) + "</span>";
+        el.onclick = function () { fpBits[i] = fpBits[i] ? 0 : 1; renderFp(); };
+        wrap.appendChild(el);
+      });
+
+      document.getElementById("v-fp-val").textContent = fmtNum(dec.val);
+      document.getElementById("v-fp-hex").textContent = dec.hex;
+      document.getElementById("v-fp-formula").textContent = dec.formula;
+
+      // Comparison table using input value (or decoded value)
+      const rawIn = Number(document.getElementById("fp-input").value);
+      const refVal = Number.isNaN(rawIn) ? dec.val : rawIn;
+      const body = document.getElementById("fp-cmp-body");
+      body.innerHTML = "";
+      ["FP32", "BF16", "FP16"].forEach(function (fn) {
+        const enc = decodeFormat(encodeFormat(refVal, fn), fn);
+        const err = (Number.isFinite(refVal) && Number.isFinite(enc.val)) ? Math.abs(refVal - enc.val) : NaN;
+        let note = T.noteOk;
+        if (Number.isNaN(enc.val)) note = T.noteNan;
+        else if (!Number.isFinite(enc.val)) note = T.noteInf;
+        else if (enc.val === 0 && refVal !== 0) note = T.noteZero;
+        body.innerHTML += "<tr><td><b>" + fn + "</b> (" + enc.hex + ")</td><td>" + fmtNum(enc.val) + "</td><td>" + (Number.isNaN(err) ? "—" : fmtNum(err)) + "</td><td style='font-family:var(--ui)'>" + note + "</td></tr>";
+      });
+    }
+
+    function renderTwos() {
+      const T = I18N[lang];
+      const wrap = document.getElementById("twos-bits");
+      wrap.innerHTML = "";
+      for (let i = 7; i >= 0; i--) {
+        const b = (u8Val >> i) & 1;
+        const el = document.createElement("button");
+        el.type = "button";
+        el.className = "bit " + (i === 7 ? "sign " : "") + (b ? " on" : "");
+        el.innerHTML = "<span>" + b + '</span><span class="bit-idx">' + (i === 7 ? "-128" : (1 << i)) + "</span>";
+        el.onclick = function () { u8Val ^= (1 << i); renderTwos(); };
+        wrap.appendChild(el);
+      }
+      const signed = (u8Val & 128) ? u8Val - 256 : u8Val;
+      document.getElementById("v-u8").textContent = String(u8Val);
+      document.getElementById("v-i8").textContent = String(signed);
+      document.getElementById("v-h8").textContent = "0x" + u8Val.toString(16).toUpperCase().padStart(2, "0");
+
+      const a = Math.max(-128, Math.min(127, parseInt(document.getElementById("add-a").value, 10) || 0));
+      const b = Math.max(-128, Math.min(127, parseInt(document.getElementById("add-b").value, 10) || 0));
+      const ua = a & 0xff, ub = b & 0xff;
+      const sum8 = (ua + ub) & 0xff;
+      const signedSum = (sum8 & 128) ? sum8 - 256 : sum8;
+      const trueSum = a + b;
+      const ovf = (trueSum < -128 || trueSum > 127);
+      document.getElementById("add-result").innerHTML =
+        '<div style="font-family:var(--mono);font-size:15px">' +
+        a + " (" + ua.toString(2).padStart(8,"0") + ") + " + b + " (" + ub.toString(2).padStart(8,"0") + ") = <b>" +
+        signedSum + "</b> (" + sum8.toString(2).padStart(8,"0") + ")</div>" +
+        '<div style="margin-top:6px"><span class="badge ' + (ovf ? "badge-warn" : "badge-ok") + '">' +
+        (ovf ? T.ovfYes + " (true = " + trueSum + ")" : T.ovfNo) + "</span></div>";
+    }
+
+    function renderEndian() {
+      const wrap = document.getElementById("end-bits");
+      wrap.innerHTML = "";
+      for (let i = 31; i >= 0; i--) {
+        const b = (u32Val >>> i) & 1;
+        const el = document.createElement("button");
+        el.type = "button";
+        el.className = "bit" + (b ? " on" : "") + (i % 8 === 0 && i !== 0 ? " byte-gap" : "");
+        el.innerHTML = "<span>" + b + '</span><span class="bit-idx">' + i + "</span>";
+        el.onclick = function () {
+          u32Val = (u32Val ^ (1 << i)) >>> 0;
+          document.getElementById("end-hex").value = u32Val.toString(16).toUpperCase().padStart(8, "0");
+          renderEndian();
+        };
+        wrap.appendChild(el);
+      }
+      const bytes = [
+        (u32Val >>> 24) & 0xff,
+        (u32Val >>> 16) & 0xff,
+        (u32Val >>> 8) & 0xff,
+        u32Val & 0xff
+      ].map(function (x) { return "0x" + x.toString(16).toUpperCase().padStart(2, "0"); });
+      const le = bytes.slice().reverse();
+      document.getElementById("mem-le").innerHTML = le.map(function (v, idx) {
+        return '<div class="mem-cell"><div class="mem-addr">addr + ' + idx + '</div><div class="mem-val">' + v + "</div></div>";
+      }).join("");
+      document.getElementById("mem-be").innerHTML = bytes.map(function (v, idx) {
+        return '<div class="mem-cell"><div class="mem-addr">addr + ' + idx + '</div><div class="mem-val">' + v + "</div></div>";
+      }).join("");
+    }
+
+    function applyLang() {
+      const T = I18N[lang];
+      document.getElementById("btn-lang").textContent = lang === "vi" ? "EN" : "VI";
+      document.getElementById("tab-fp").textContent = T.tabFp;
+      document.getElementById("tab-twos").textContent = T.tabTwos;
+      document.getElementById("tab-endian").textContent = T.tabEnd;
+      document.getElementById("fp-apply").textContent = T.apply;
+      document.getElementById("k-fp-val").textContent = T.kVal;
+      document.getElementById("k-fp-hex").textContent = T.kHex;
+      document.getElementById("k-fp-formula").textContent = T.kForm;
+      document.getElementById("h-fp-cmp").textContent = T.hCmp;
+      document.getElementById("th-fmt").textContent = T.thFmt;
+      document.getElementById("th-enc").textContent = T.thEnc;
+      document.getElementById("th-err").textContent = T.thErr;
+      document.getElementById("th-note").textContent = T.thNote;
+      document.getElementById("h-twos").textContent = T.hTwos;
+      document.getElementById("p-twos").textContent = T.pTwos;
+      document.getElementById("k-u8").textContent = T.kU8;
+      document.getElementById("k-i8").textContent = T.kI8;
+      document.getElementById("h-add8").textContent = T.hAdd8;
+      document.getElementById("h-end").textContent = T.hEnd;
+      document.getElementById("p-end").textContent = T.pEnd;
+      renderFp(); renderTwos(); renderEndian();
+    }
+
+    // Presets
+    const presets = [
+      { label: "0.1", v: "0.1" },
+      { label: "3.1415927", v: "3.1415927" },
+      { label: "65504 (FP16 max)", v: "65504" },
+      { label: "70000 (FP16 Inf)", v: "70000" },
+      { label: "1e-6 (FP16 underflow)", v: "1e-6" },
+      { label: "NaN", v: "NaN" }
+    ];
+    const pWrap = document.getElementById("fp-presets");
+    presets.forEach(function (p) {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "btn"; b.textContent = p.label;
+      b.onclick = function () {
+        document.getElementById("fp-input").value = p.v;
+        fpBits = encodeFormat(Number(p.v), curFmt);
+        renderFp();
+      };
+      pWrap.appendChild(b);
+    });
+
+    document.querySelectorAll("[data-tab]").forEach(function (btn) {
+      btn.onclick = function () {
+        curTab = btn.getAttribute("data-tab");
+        document.querySelectorAll("[data-tab]").forEach(function (x) { x.classList.toggle("active", x === btn); });
+        document.getElementById("pane-fp").hidden = curTab !== "fp";
+        document.getElementById("pane-twos").hidden = curTab !== "twos";
+        document.getElementById("pane-endian").hidden = curTab !== "endian";
+      };
+    });
+
+    document.querySelectorAll("[data-fmt]").forEach(function (btn) {
+      btn.onclick = function () {
+        curFmt = btn.getAttribute("data-fmt");
+        document.querySelectorAll("[data-fmt]").forEach(function (x) { x.classList.toggle("active", x === btn); });
+        fpBits = encodeFormat(Number(document.getElementById("fp-input").value), curFmt);
+        renderFp();
+      };
+    });
+
+    document.getElementById("fp-apply").onclick = function () {
+      fpBits = encodeFormat(Number(document.getElementById("fp-input").value), curFmt);
+      renderFp();
+    };
+    document.getElementById("add-a").oninput = renderTwos;
+    document.getElementById("add-b").oninput = renderTwos;
+    document.querySelectorAll("[data-add]").forEach(function (b) {
+      b.onclick = function () {
+        const parts = b.getAttribute("data-add").split(",");
+        document.getElementById("add-a").value = parts[0];
+        document.getElementById("add-b").value = parts[1];
+        renderTwos();
+      };
+    });
+    document.getElementById("end-hex").oninput = function () {
+      const clean = this.value.replace(/[^0-9a-fA-F]/g, "");
+      u32Val = (parseInt(clean || "0", 16) >>> 0);
+      renderEndian();
+    };
+    document.querySelectorAll("[data-hex]").forEach(function (b) {
+      b.onclick = function () {
+        const h = b.getAttribute("data-hex");
+        document.getElementById("end-hex").value = h;
+        u32Val = (parseInt(h, 16) >>> 0);
+        renderEndian();
+      };
+    });
+    document.getElementById("btn-lang").onclick = function () {
+      lang = lang === "vi" ? "en" : "vi";
+      applyLang();
+    };
+
+    fpBits = encodeFormat(3.1415927, curFmt);
+    applyLang();
+  })();
+  </script>
+</body>
+</html>

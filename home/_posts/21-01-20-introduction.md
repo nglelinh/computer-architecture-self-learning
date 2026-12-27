@@ -20,3 +20,7 @@ Khóa học đi từ mã máy và assembly, pipeline, cache và bộ nhớ ảo,
 ## Cấu trúc
 
 Khóa học có 17 chương, từ Chương 00 đến Chương 16, chia thành tám phần. Mỗi chương gồm các bài chính và một bài cuối chương **Thực hành chương**. Phần lab thực hành gồm 10 bài, từ thao tác bit đến phân tích một workload kiểu huấn luyện trong container.
+
+## Khám phá phần cứng tương tác
+
+Mục **[Khám phá phần cứng]({{ site.baseurl }}/explore/)** cung cấp bản đồ phóng to hai khung bằng tiếng Việt: đi từ toàn bộ máy tính, chuỗi khởi động 9 bước, bo mạch chủ, CPU, GPU, RAM/Cache, SSD xuống tới cổng logic, bộ cộng toàn phần, ALU 4-bit và thanh ghi có xung Clock. Các bài học ở Chương 01, 03 và 05 còn có widget tương tác nhúng trực tiếp để tự thử biểu diễn bit/FP16/BF16, pipeline 5 tầng và cache line.

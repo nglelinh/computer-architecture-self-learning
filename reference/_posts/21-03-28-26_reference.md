@@ -47,3 +47,7 @@ order: 1
 27. Linux kernel, [Control Group v2](https://docs.kernel.org/admin-guide/cgroup-v2.html); [namespaces(7)](https://man7.org/linux/man-pages/man7/namespaces.7.html).
 28. NVIDIA, [Mixed Precision Training](https://docs.nvidia.com/deeplearning/performance/mixed-precision-training/index.html); [CUDA C++ Best Practices Guide](https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/).
 29. [safetensors](https://github.com/safetensors/safetensors).
+
+## Minh họa trực quan / Visual References
+
+30. Ayan Sarkar, [Inside the Computer](https://ayan-1829.github.io/inside-the-computer/) — nguồn cảm hứng cho phong cách trình khám phá phần cứng hai khung và các sơ đồ mạch tương tác tại mục `/explore/`.

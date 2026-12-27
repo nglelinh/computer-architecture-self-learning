@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cache Line Explorer: Row-Major vs Column-Major</title>
+  <style>
+    :root {
+      --bg: #f8fafc; --card: #ffffff; --card-2: #f1f5f9; --border: #cbd5e1;
+      --ink: #0f172a; --ink-2: #334155; --ink-3: #64748b;
+      --accent: #059669; --accent-soft: rgba(16,185,129,0.14);
+      --miss: #dc2626; --miss-soft: rgba(220,38,38,0.13);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 14px; font-family: var(--ui); background: var(--bg); color: var(--ink); font-size: 14px; }
+    .bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .grp { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .btn {
+      font-family: var(--ui); font-size: 12.5px; font-weight: 600; padding: 6px 11px;
+      border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--ink-2); cursor: pointer;
+    }
+    .btn:hover { border-color: var(--accent); color: var(--accent); }
+    .btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .layout { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(260px, 1fr); gap: 12px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+    .card h3 { margin: 0 0 8px; font-size: 14.5px; }
+    .matrix { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; }
+    .cell {
+      aspect-ratio: 1 / 1; border-radius: 6px; border: 1px solid var(--border); background: var(--card-2);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-family: var(--mono); font-size: 11px; color: var(--ink-2); transition: all 0.12s;
+    }
+    .cell.hit  { background: var(--accent-soft); border-color: var(--accent); color: #065f46; font-weight: 700; }
+    .cell.miss { background: var(--miss-soft); border-color: var(--miss); color: #991b1b; font-weight: 700; }
+    .cell.cur  { outline: 2.5px solid #0f172a; outline-offset: -1px; transform: scale(1.05); }
+    .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 10px; }
+    .stat { background: var(--card-2); border-radius: 8px; padding: 8px 10px; }
+    .stat-k { font-size: 11px; color: var(--ink-3); text-transform: uppercase; font-weight: 700; }
+    .stat-v { font-family: var(--mono); font-size: 17px; font-weight: 700; margin-top: 2px; }
+    .cache-slot {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 6px 9px; border-radius: 8px; border: 1px solid var(--border); margin-bottom: 5px;
+      font-family: var(--mono); font-size: 12px; background: var(--card-2);
+    }
+    .cache-slot.fresh { background: var(--accent-soft); border-color: var(--accent); font-weight: 700; }
+    .note { font-size: 12.5px; color: var(--ink-2); margin-top: 8px; line-height: 1.45; }
+    @media (max-width: 720px) { .layout { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="bar">
+    <div class="grp">
+      <button class="btn active" id="btn-row" type="button"></button>
+      <button class="btn" id="btn-col" type="button"></button>
+      <select id="sel-lines" class="btn" aria-label="Cache lines">
+        <option value="2">L1 = 2 lines</option>
+        <option value="4" selected>L1 = 4 lines</option>
+        <option value="8">L1 = 8 lines</option>
+      </select>
+    </div>
+    <div class="grp">
+      <button class="btn active" id="btn-play" type="button"></button>
+      <button class="btn" id="btn-step" type="button"></button>
+      <button class="btn" id="btn-fast" type="button"></button>
+      <button class="btn" id="btn-reset" type="button"></button>
+      <button class="btn" id="btn-lang" type="button">EN</button>
+    </div>
+  </div>
+
+  <div class="layout">
+    <div class="card">
+      <h3 id="h-mat"></h3>
+      <div class="matrix" id="matrix"></div>
+      <div class="note" id="mat-note"></div>
+    </div>
+    <div class="card">
+      <h3 id="h-stats"></h3>
+      <div class="stats">
+        <div class="stat"><div class="stat-k">L1 Hits</div><div class="stat-v" id="v-hits" style="color:var(--accent)">0</div></div>
+        <div class="stat"><div class="stat-k">L1 Misses</div><div class="stat-v" id="v-miss" style="color:var(--miss)">0</div></div>
+        <div class="stat"><div class="stat-k" id="k-rate"></div><div class="stat-v" id="v-rate">0%</div></div>
+        <div class="stat"><div class="stat-k" id="k-cyc"></div><div class="stat-v" id="v-cyc">0</div></div>
+      </div>
+      <h3 id="h-slots" style="margin-top:6px"></h3>
+      <div id="cache-slots"></div>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    const params = new URLSearchParams(location.search);
+    let lang = params.get("lang") === "en" ? "en" : "vi";
+    let order = "row"; // row | col
+    let cap = 4;       // number of cache lines (4 elements per line)
+    let stepIdx = 0;
+    let hits = 0, misses = 0, cycles = 0;
+    let cache = [];    // LRU list of lineId (0..15)
+    let cellState = new Array(64).fill("");
+    let lastPos = -1, lastLine = -1;
+    let timer = null;
+
+    const I18N = {
+      vi: {
+        row: "Duyệt theo hàng (Row-major)", col: "Duyệt theo cột (Column-major)",
+        play: "▶ Chạy", pause: "❚❚ Dừng", step: "1 bước", fast: "Chạy hết", reset: "Đặt lại",
+        hMat: "Ma trận 8×8 lưu liên tiếp theo hàng (4 phần tử / 1 cache line)",
+        hStats: "Hiệu năng L1 Cache (Hit = 4 chu kỳ · Miss = 200 chu kỳ)",
+        kRate: "Tỷ lệ Hit", kCyc: "Chu kỳ ước lượng", hSlots: "Nội dung các dòng trong L1 (LRU)",
+        noteRow: "Duyệt theo hàng đọc 4 phần tử liên tiếp nằm chung 1 cache line → 1 Miss kéo theo 3 Hit (tỷ lệ Hit 75%).",
+        noteCol: "Duyệt theo cột nhảy cách 8 phần tử mỗi bước → dòng vừa nạp bị đẩy ra trước khi dùng lại các phần tử còn lại (tỷ lệ Hit 0% khi L1 ≤ 4 dòng)!"
+      },
+      en: {
+        row: "Row-Major Traversal", col: "Column-Major Traversal",
+        play: "▶ Play", pause: "❚❚ Pause", step: "Step", fast: "Finish All", reset: "Reset",
+        hMat: "8×8 Matrix Stored Row-Major (4 elements per cache line)",
+        hStats: "L1 Cache Stats (Hit = 4 cycles · Miss = 200 cycles)",
+        kRate: "Hit Rate", kCyc: "Est. Cycles", hSlots: "Active L1 Cache Lines (LRU)",
+        noteRow: "Row-major reads 4 contiguous elements sharing one cache line → 1 Miss followed by 3 Hits (75% hit rate).",
+        noteCol: "Column-major strides by 8 elements each step → lines are evicted before their neighbor elements are reused (0% hit rate with ≤ 4 lines)!"
+      }
+    };
+
+    function stop() {
+      if (timer) { clearInterval(timer); timer = null; }
+      syncUI();
+    }
+
+    function reset() {
+      stop();
+      stepIdx = 0; hits = 0; misses = 0; cycles = 0;
+      cache = []; cellState = new Array(64).fill("");
+      lastPos = -1; lastLine = -1;
+      render();
+    }
+
+    function doStep() {
+      if (stepIdx >= 64) { stop(); return; }
+      const r = order === "row" ? Math.floor(stepIdx / 8) : (stepIdx % 8);
+      const c = order === "row" ? (stepIdx % 8) : Math.floor(stepIdx / 8);
+      const flat = r * 8 + c;
+      const lineId = Math.floor(flat / 4);
+      const found = cache.indexOf(lineId);
+      if (found >= 0) {
+        hits++; cycles += 4;
+        cellState[flat] = "hit";
+        cache.splice(found, 1);
+        cache.unshift(lineId);
+      } else {
+        misses++; cycles += 200;
+        cellState[flat] = "miss";
+        cache.unshift(lineId);
+        if (cache.length > cap) cache.pop();
+      }
+      lastPos = flat;
+      lastLine = lineId;
+      stepIdx++;
+      if (stepIdx >= 64) stop();
+    }
+
+    function syncUI() {
+      const T = I18N[lang];
+      document.getElementById("btn-lang").textContent = lang === "vi" ? "EN" : "VI";
+      document.getElementById("btn-row").textContent = T.row;
+      document.getElementById("btn-col").textContent = T.col;
+      document.getElementById("btn-row").classList.toggle("active", order === "row");
+      document.getElementById("btn-col").classList.toggle("active", order === "col");
+      document.getElementById("btn-play").textContent = timer ? T.pause : T.play;
+      document.getElementById("btn-step").textContent = T.step;
+      document.getElementById("btn-fast").textContent = T.fast;
+      document.getElementById("btn-reset").textContent = T.reset;
+      document.getElementById("h-mat").textContent = T.hMat;
+      document.getElementById("h-stats").textContent = T.hStats;
+      document.getElementById("k-rate").textContent = T.kRate;
+      document.getElementById("k-cyc").textContent = T.kCyc;
+      document.getElementById("h-slots").textContent = T.hSlots;
+      document.getElementById("mat-note").textContent = order === "row" ? T.noteRow : T.noteCol;
+    }
+
+    function render() {
+      syncUI();
+      const mat = document.getElementById("matrix");
+      mat.innerHTML = "";
+      for (let i = 0; i < 64; i++) {
+        const div = document.createElement("div");
+        const st = cellState[i];
+        div.className = "cell" + (st ? " " + st : "") + (i === lastPos ? " cur" : "");
+        const r = Math.floor(i / 8), c = i % 8;
+        div.innerHTML = "<span>" + r + "," + c + '</span><span style="font-size:9px;opacity:0.7">L' + Math.floor(i / 4) + "</span>";
+        mat.appendChild(div);
+      }
+      const total = hits + misses;
+      document.getElementById("v-hits").textContent = String(hits);
+      document.getElementById("v-miss").textContent = String(misses);
+      document.getElementById("v-rate").textContent = total ? Math.round(hits * 100 / total) + "%" : "0%";
+      document.getElementById("v-cyc").textContent = cycles.toLocaleString("en-US");
+
+      const slots = document.getElementById("cache-slots");
+      slots.innerHTML = "";
+      for (let s = 0; s < cap; s++) {
+        const lid = cache[s];
+        const div = document.createElement("div");
+        div.className = "cache-slot" + (lid !== undefined && lid === lastLine ? " fresh" : "");
+        if (lid === undefined) {
+          div.innerHTML = "<span>Slot " + s + "</span><span>—</span>";
+        } else {
+          const base = lid * 4;
+          div.innerHTML = "<span>Line L" + lid + "</span><span>[" + base + ".." + (base + 3) + "]</span>";
+        }
+        slots.appendChild(div);
+      }
+    }
+
+    document.getElementById("btn-row").onclick = function () { order = "row"; reset(); };
+    document.getElementById("btn-col").onclick = function () { order = "col"; reset(); };
+    document.getElementById("sel-lines").onchange = function () { cap = Number(this.value); reset(); };
+    document.getElementById("btn-step").onclick = function () { stop(); doStep(); render(); };
+    document.getElementById("btn-fast").onclick = function () { stop(); while (stepIdx < 64) doStep(); render(); };
+    document.getElementById("btn-reset").onclick = reset;
+    document.getElementById("btn-play").onclick = function () {
+      if (timer) { stop(); return; }
+      if (stepIdx >= 64) reset();
+      timer = setInterval(function () { doStep(); render(); }, 180);
+      syncUI();
+    };
+    document.getElementById("btn-lang").onclick = function () {
+      lang = lang === "vi" ? "en" : "vi";
+      render();
+    };
+
+    render();
+  })();
+  </script>
+</body>
+</html>

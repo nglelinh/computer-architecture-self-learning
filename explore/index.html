@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Khám phá phần cứng — Kiến trúc Máy tính và Hệ điều hành</title>
+  <meta name="description" content="Bản đồ tương tác hai khung phóng to từ toàn bộ máy tính, bo mạch chủ, CPU, GPU, RAM, SSD xuống cổng logic, bộ cộng toàn phần, ALU 4-bit và thanh ghi.">
+  <link rel="icon" type="image/svg+xml" href="../public/favicon.svg">
+  <link rel="stylesheet" href="explore.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="btn btn-ghost" href="../" title="Quay lại trang chủ khóa học">← Trang chủ</a>
+      <span class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>Khám phá phần cứng</span>
+      </span>
+      <nav id="breadcrumb" class="breadcrumb" aria-label="Đường dẫn cấp độ"></nav>
+    </div>
+    <div class="topbar-right">
+      <button id="btn-up" class="btn btn-ghost" type="button" hidden>↑ Lên một cấp</button>
+      <button id="btn-theme" class="btn btn-ghost" type="button" aria-label="Đổi giao diện sáng hoặc tối">☾ Tối</button>
+    </div>
+  </header>
+
+  <nav id="chipbar" class="chipbar" aria-label="Chuyển nhanh linh kiện"></nav>
+
+  <main class="workspace">
+    <section class="stage-pane" aria-label="Sơ đồ tương tác">
+      <div id="step-banner" class="step-banner" hidden>
+        <span id="step-badge" class="step-badge"></span>
+        <span id="step-text" class="step-text"></span>
+      </div>
+      <div class="stage-canvas-wrap">
+        <svg id="stage-svg" viewBox="0 0 960 620" role="img" aria-label="Sơ đồ phần cứng tương tác"></svg>
+      </div>
+      <div id="stage-controls" class="stage-controls"></div>
+    </section>
+
+    <aside class="info-pane" aria-label="Giải thích chi tiết">
+      <article id="info-content" class="info-content"></article>
+    </aside>
+  </main>
+
+  <script src="data.js"></script>
+  <script src="scenes.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
