@@ -63,6 +63,8 @@ When a user runs `./app`, the shell calls `execve`. The kernel reads the ELF Pro
 
 Create `calc.c` and `main.c`:
 
+![C compilation pipeline to ELF executable (Think OS Ch. 1)]({{ site.baseurl }}/public/images/thinkos-compilation-pipeline.svg)
+
 ```c
 // calc.c
 #include <math.h>

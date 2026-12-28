@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 720" width="1440" height="720">
+  <defs>
+    <pattern id="dotGrid" width="18" height="18" patternUnits="userSpaceOnUse">
+      <circle cx="9" cy="9" r="1.15" fill="#CBD5E1" opacity="0.65"/>
+    </pattern>
+    <linearGradient id="gBoard" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#147A5C"/>
+      <stop offset="100%" stop-color="#0E5A43"/>
+    </linearGradient>
+    <linearGradient id="gPanel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#F5F8FB"/>
+    </linearGradient>
+    <marker id="arrAmber" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#D97706"/>
+    </marker>
+    <marker id="arrBlue" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arrGreen" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#11694F"/>
+    </marker>
+    <marker id="arrRed" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#DC2626"/>
+    </marker>
+    <marker id="arrWire" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#728192"/>
+    </marker>
+    <style>
+      .t-title { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 24px; font-weight: 700; fill: #131D27; }
+      .t-sub { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 14px; fill: #4B5A6A; }
+      .t-sec { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 17px; font-weight: 700; fill: #131D27; }
+      .t-sec-sub { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 12.5px; fill: #4B5A6A; }
+      .t-lbl { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 13px; font-weight: 700; fill: #131D27; }
+      .t-lbl-w { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 12.5px; font-weight: 700; fill: #F4F7F5; }
+      .t-die { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 13px; font-weight: 700; fill: #E4EAF5; }
+      .t-die-sm { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 11px; font-weight: 600; fill: #CBD5E1; }
+      .t-mini { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 11px; font-weight: 700; fill: #4B5A6A; }
+      .t-mini-w { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 11px; font-weight: 700; fill: #E4EAF5; }
+      .t-code { font-family: "DejaVu Sans Mono", monospace; font-size: 11.5px; font-weight: 700; fill: #131D27; }
+      .t-code-w { font-family: "DejaVu Sans Mono", monospace; font-size: 11.5px; font-weight: 700; fill: #E4EAF5; }
+      .t-legend { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 13px; font-weight: 600; fill: #131D27; }
+    </style>
+  </defs>
+  <rect width="1440" height="720" fill="#F8FAFC"/>
+  <rect width="1440" height="720" fill="url(#dotGrid)"/>
+  <text x="720.0" y="44" text-anchor="middle" class="t-title">Không gian địa chỉ ảo và 5 phân đoạn bộ nhớ (Think OS Ch. 3)</text>
+  <text x="720.0" y="68" text-anchor="middle" class="t-sub">Mỗi tiến trình có không gian địa chỉ riêng; MMU &amp; bảng trang ánh xạ sang RAM vật lý</text>
+  <circle cx="72" cy="123" r="5" fill="#2563EB"/>
+  <text x="84" y="128" class="t-sec">Không gian địa chỉ ảo (Tiến trình)</text>
+  <text x="84" y="147" class="t-sec-sub">Sắp xếp từ địa chỉ cao xuống thấp</text>
+  <rect x="72" y="165" width="470" height="86" rx="10" fill="#DBEAFE" stroke="#2563EB" stroke-width="2"/>
+  <text x="92" y="191" font-family="DejaVu Sans, sans-serif" font-size="14.5" font-weight="700" fill="#1D4ED8">Stack (Ngăn xếp)</text>
+  <text x="92" y="211" font-family="DejaVu Sans, sans-serif" font-size="12" fill="#1D4ED8" opacity="0.88">Biến cục bộ, frame gọi hàm (mọc ↓)</text>
+  <rect x="72" y="266" width="470" height="56" rx="10" fill="#F3F6F9" stroke="#94A3B8" stroke-width="2"/>
+  <text x="92" y="292" font-family="DejaVu Sans, sans-serif" font-size="14.5" font-weight="700" fill="#64748B">Vùng trống (Chưa ánh xạ)</text>
+  <text x="92" y="312" font-family="DejaVu Sans, sans-serif" font-size="12" fill="#64748B" opacity="0.88">Không gian để Stack ↓ và Heap ↑ mở rộng</text>
+  <rect x="72" y="337" width="470" height="82" rx="10" fill="#DCFCE7" stroke="#11694F" stroke-width="2"/>
+  <text x="92" y="363" font-family="DejaVu Sans, sans-serif" font-size="14.5" font-weight="700" fill="#0A3D2E">Heap</text>
+  <text x="92" y="383" font-family="DejaVu Sans, sans-serif" font-size="12" fill="#0A3D2E" opacity="0.88">Cấp phát động malloc / free (mọc ↑)</text>
+  <rect x="72" y="434" width="470" height="62" rx="10" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>
+  <text x="92" y="460" font-family="DejaVu Sans, sans-serif" font-size="14.5" font-weight="700" fill="#B45309">Global / Data &amp; BSS</text>
+  <text x="92" y="480" font-family="DejaVu Sans, sans-serif" font-size="12" fill="#B45309" opacity="0.88">Biến toàn cục &amp; biến static cục bộ</text>
+  <rect x="72" y="511" width="470" height="56" rx="10" fill="#F3E8FF" stroke="#7C3AED" stroke-width="2"/>
+  <text x="92" y="537" font-family="DejaVu Sans, sans-serif" font-size="14.5" font-weight="700" fill="#5B21B6">Static / Constants</text>
+  <text x="92" y="557" font-family="DejaVu Sans, sans-serif" font-size="12" fill="#5B21B6" opacity="0.88">Chuỗi hằng (vd: "Hello, World")</text>
+  <rect x="72" y="582" width="470" height="62" rx="10" fill="#1E252D" stroke="#46525E" stroke-width="2"/>
+  <text x="92" y="608" font-family="DejaVu Sans, sans-serif" font-size="14.5" font-weight="700" fill="#F4F7F5">Code / Text</text>
+  <text x="92" y="628" font-family="DejaVu Sans, sans-serif" font-size="12" fill="#F4F7F5" opacity="0.88">Lệnh máy thực thi (chỉ đọc + thực thi)</text>
+  <text x="556" y="182" font-family="DejaVu Sans Mono, monospace" font-size="11.5" fill="#4B5A6A">0x7fff... (Cao)</text>
+  <text x="556" y="636" font-family="DejaVu Sans Mono, monospace" font-size="11.5" fill="#4B5A6A">0x0040... (Thấp)</text>
+  <circle cx="700" cy="123" r="5" fill="#D97706"/>
+  <text x="712" y="128" class="t-sec">MMU &amp; Bảng trang</text>
+  <text x="712" y="147" class="t-sec-sub">Dịch trang ảo → khung vật lý</text>
+  <rect x="700" y="175" width="290" height="420" rx="14" fill="url(#gPanel)" stroke="#93A1B0" stroke-width="1.6"/>
+  <rect x="720" y="198" width="250" height="44" rx="7" fill="#FEF3C7" stroke="#D97706" stroke-width="1.6"/>
+  <text x="845" y="225" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="12.5" font-weight="700" fill="#B45309">Virtual Page # | Offset</text>
+  <rect x="720" y="274" width="250" height="48" rx="7" fill="#FFFFFF" stroke="#93A1B0" stroke-width="1.4"/>
+  <text x="738" y="303" font-family="DejaVu Sans Mono, monospace" font-size="12.5" font-weight="700" fill="#131D27">VP 0x7f   → Frame 12 (R/W)</text>
+  <rect x="720" y="342" width="250" height="48" rx="7" fill="#FFFFFF" stroke="#93A1B0" stroke-width="1.4"/>
+  <text x="738" y="371" font-family="DejaVu Sans Mono, monospace" font-size="12.5" font-weight="700" fill="#131D27">VP 0x10   → Frame 04 (R/W)</text>
+  <rect x="720" y="410" width="250" height="48" rx="7" fill="#FFFFFF" stroke="#93A1B0" stroke-width="1.4"/>
+  <text x="738" y="439" font-family="DejaVu Sans Mono, monospace" font-size="12.5" font-weight="700" fill="#131D27">VP 0x04   → Frame 21 (R/O)</text>
+  <rect x="720" y="478" width="250" height="48" rx="7" fill="#FFFFFF" stroke="#93A1B0" stroke-width="1.4"/>
+  <text x="738" y="507" font-family="DejaVu Sans Mono, monospace" font-size="12.5" font-weight="700" fill="#131D27">VP 0x00   → Frame 07 (R/X)</text>
+  <circle cx="1090" cy="123" r="5" fill="#11694F"/>
+  <text x="1102" y="128" class="t-sec">RAM vật lý (DRAM)</text>
+  <text x="1102" y="147" class="t-sec-sub">Dữ liệu thực tế trên DIMM</text>
+  <rect x="1090" y="175" width="280" height="420" rx="10" fill="url(#gBoard)" stroke="#0A3D2E" stroke-width="2"/>
+  <text x="1230.0" y="581" text-anchor="middle" class="t-lbl-w">Physical Memory (Frames)</text>
+  <rect x="1122" y="210" width="38" height="330" rx="2" fill="#1E252D" stroke="#46525E" stroke-width="1.2"/>
+  <rect x="1124.5" y="216" width="33" height="318" rx="1" fill="#46525E"/>
+  <rect x="1178" y="210" width="38" height="330" rx="2" fill="#1E252D" stroke="#46525E" stroke-width="1.2"/>
+  <rect x="1180.5" y="216" width="33" height="318" rx="1" fill="#46525E"/>
+  <rect x="1234" y="210" width="38" height="330" rx="2" fill="#1E252D" stroke="#46525E" stroke-width="1.2"/>
+  <rect x="1236.5" y="216" width="33" height="318" rx="1" fill="#46525E"/>
+  <rect x="1290" y="210" width="38" height="330" rx="2" fill="#1E252D" stroke="#46525E" stroke-width="1.2"/>
+  <rect x="1292.5" y="216" width="33" height="318" rx="1" fill="#46525E"/>
+  <path d="M 544 208 C 620 208, 640 298, 716 298" fill="none" stroke="#D97706" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arrAmber)"/>
+  <path d="M 544 378 C 620 378, 640 366, 716 366" fill="none" stroke="#D97706" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arrAmber)"/>
+  <path d="M 544 465 C 620 465, 640 434, 716 434" fill="none" stroke="#D97706" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arrAmber)"/>
+  <path d="M 544 612 C 620 612, 640 502, 716 502" fill="none" stroke="#D97706" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arrAmber)"/>
+  <path d="M 974 298 C 1030 298, 1035 260, 1086 260" fill="none" stroke="#11694F" stroke-width="2.2" marker-end="url(#arrGreen)"/>
+  <path d="M 974 366 C 1030 366, 1035 330, 1086 330" fill="none" stroke="#11694F" stroke-width="2.2" marker-end="url(#arrGreen)"/>
+  <path d="M 974 434 C 1030 434, 1035 410, 1086 410" fill="none" stroke="#11694F" stroke-width="2.2" marker-end="url(#arrGreen)"/>
+  <path d="M 974 502 C 1030 502, 1035 490, 1086 490" fill="none" stroke="#11694F" stroke-width="2.2" marker-end="url(#arrGreen)"/>
+  <line x1="64" y1="660" x2="1376" y2="660" stroke="#CBD5E1" stroke-width="1.2"/>
+  <circle cx="80" cy="682" r="5.5" fill="#2563EB"/>
+  <text x="93" y="687" class="t-legend">Stack (mọc xuống)</text>
+  <circle cx="320" cy="682" r="5.5" fill="#11694F"/>
+  <text x="333" y="687" class="t-legend">Heap (mọc lên) &amp; RAM vật lý</text>
+  <circle cx="660" cy="682" r="5.5" fill="#D97706"/>
+  <text x="673" y="687" class="t-legend">Dịch địa chỉ qua bảng trang</text>
+  <circle cx="1020" cy="682" r="5.5" fill="#1E252D"/>
+  <text x="1033" y="687" class="t-legend">Code / Text (R/X)</text>
+</svg>

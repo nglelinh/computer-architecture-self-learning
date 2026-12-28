@@ -63,6 +63,8 @@ Khi người dùng chạy `./app`, shell gọi `execve`. Kernel đọc header ch
 
 Tạo hai tệp `calc.c` và `main.c`:
 
+![Quy trình biên dịch C đến tệp thực thi ELF (Think OS Ch. 1)]({{ site.baseurl }}/public/images/thinkos-compilation-pipeline.svg)
+
 ```c
 // calc.c
 #include <math.h>
