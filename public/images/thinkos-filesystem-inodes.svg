@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 620" width="1440" height="620">
+  <defs>
+    <pattern id="dotGrid" width="18" height="18" patternUnits="userSpaceOnUse">
+      <circle cx="9" cy="9" r="1.15" fill="#CBD5E1" opacity="0.65"/>
+    </pattern>
+    <linearGradient id="gBoard" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#147A5C"/>
+      <stop offset="100%" stop-color="#0E5A43"/>
+    </linearGradient>
+    <linearGradient id="gPanel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#F5F8FB"/>
+    </linearGradient>
+    <marker id="arrAmber" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#D97706"/>
+    </marker>
+    <marker id="arrBlue" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arrGreen" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#11694F"/>
+    </marker>
+    <marker id="arrRed" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#DC2626"/>
+    </marker>
+    <marker id="arrWire" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#728192"/>
+    </marker>
+    <style>
+      .t-title { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 24px; font-weight: 700; fill: #131D27; }
+      .t-sub { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 14px; fill: #4B5A6A; }
+      .t-sec { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 17px; font-weight: 700; fill: #131D27; }
+      .t-sec-sub { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 12.5px; fill: #4B5A6A; }
+      .t-lbl { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 13px; font-weight: 700; fill: #131D27; }
+      .t-lbl-w { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 12.5px; font-weight: 700; fill: #F4F7F5; }
+      .t-die { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 13px; font-weight: 700; fill: #E4EAF5; }
+      .t-die-sm { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 11px; font-weight: 600; fill: #CBD5E1; }
+      .t-mini { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 11px; font-weight: 700; fill: #4B5A6A; }
+      .t-mini-w { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 11px; font-weight: 700; fill: #E4EAF5; }
+      .t-code { font-family: "DejaVu Sans Mono", monospace; font-size: 11.5px; font-weight: 700; fill: #131D27; }
+      .t-code-w { font-family: "DejaVu Sans Mono", monospace; font-size: 11.5px; font-weight: 700; fill: #E4EAF5; }
+      .t-legend { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 13px; font-weight: 600; fill: #131D27; }
+    </style>
+  </defs>
+  <rect width="1440" height="620" fill="#F8FAFC"/>
+  <rect width="1440" height="620" fill="url(#dotGrid)"/>
+  <text x="720.0" y="44" text-anchor="middle" class="t-title">Cấu trúc hệ thống tệp: Thư mục, Inode &amp; Khối dữ liệu (Think OS Ch. 4)</text>
+  <text x="720.0" y="68" text-anchor="middle" class="t-sub">Siêu dữ liệu tách khỏi nội dung tệp; trễ đĩa SSD (~25 µs) và HDD (5–25 ms) lớn hơn RAM nhiều bậc</text>
+  <circle cx="72" cy="123" r="5" fill="#2563EB"/>
+  <text x="84" y="128" class="t-sec">1. Thư mục (Directory)</text>
+  <text x="84" y="147" class="t-sec-sub">Ánh xạ tên tệp → số inode</text>
+  <rect x="72" y="165" width="290" height="220" rx="14" fill="url(#gPanel)" stroke="#93A1B0" stroke-width="1.6"/>
+  <rect x="92" y="192" width="250" height="44" rx="7" fill="#FFFFFF" stroke="#93A1B0" stroke-width="1.4"/>
+  <text x="108" y="219" font-family="DejaVu Sans Mono, monospace" font-size="12.5" font-weight="700" fill="#131D27">README.md  →  inode 104</text>
+  <rect x="92" y="250" width="250" height="44" rx="7" fill="#FFFFFF" stroke="#93A1B0" stroke-width="1.4"/>
+  <text x="108" y="277" font-family="DejaVu Sans Mono, monospace" font-size="12.5" font-weight="700" fill="#131D27">app.c  →  inode 108</text>
+  <rect x="92" y="308" width="250" height="44" rx="7" fill="#FFFFFF" stroke="#93A1B0" stroke-width="1.4"/>
+  <text x="108" y="335" font-family="DejaVu Sans Mono, monospace" font-size="12.5" font-weight="700" fill="#131D27">data.bin  →  inode 215</text>
+  <circle cx="460" cy="123" r="5" fill="#D97706"/>
+  <text x="472" y="128" class="t-sec">2. Inode (Siêu dữ liệu)</text>
+  <text x="472" y="147" class="t-sec-sub">Kích thước, quyền, con trỏ khối</text>
+  <rect x="460" y="165" width="340" height="260" rx="14" fill="url(#gPanel)" stroke="#93A1B0" stroke-width="1.6"/>
+  <rect x="480" y="188" width="300" height="42" rx="7" fill="#FEF3C7" stroke="#D97706" stroke-width="1.6"/>
+  <text x="630" y="214" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="13" font-weight="700" fill="#B45309">inode #108 (app.c)</text>
+  <text x="488" y="258" font-family="DejaVu Sans Mono, monospace" font-size="12" fill="#131D27">mode: -rw-r--r--   uid: 1000</text>
+  <text x="488" y="284" font-family="DejaVu Sans Mono, monospace" font-size="12" fill="#131D27">size: 12 KiB (3 blocks × 4 KiB)</text>
+  <text x="488" y="310" font-family="DejaVu Sans Mono, monospace" font-size="12" fill="#131D27">direct[0] → Block #42</text>
+  <text x="488" y="336" font-family="DejaVu Sans Mono, monospace" font-size="12" fill="#131D27">direct[1] → Block #43</text>
+  <text x="488" y="362" font-family="DejaVu Sans Mono, monospace" font-size="12" fill="#131D27">direct[2] → Block #87</text>
+  <text x="488" y="388" font-family="DejaVu Sans Mono, monospace" font-size="12" fill="#131D27">indirect  → (không dùng)</text>
+  <circle cx="900" cy="123" r="5" fill="#11694F"/>
+  <text x="912" y="128" class="t-sec">3. Khối dữ liệu trên đĩa (4 KiB)</text>
+  <text x="912" y="147" class="t-sec-sub">Các block có thể nằm rời rạc</text>
+  <rect x="900" y="165" width="470" height="260" rx="14" fill="url(#gPanel)" stroke="#93A1B0" stroke-width="1.6"/>
+  <rect x="926" y="200" width="124" height="74" rx="9" fill="#F3F6F9" stroke="#94A3B8" stroke-width="2"/>
+  <text x="988" y="242" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="12" font-weight="700" fill="#64748B">#41 (trống)</text>
+  <rect x="1076" y="200" width="124" height="74" rx="9" fill="#DCFCE7" stroke="#11694F" stroke-width="2"/>
+  <text x="1138" y="242" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="12" font-weight="700" fill="#0A3D2E">#42 (app.c)</text>
+  <rect x="1226" y="200" width="124" height="74" rx="9" fill="#DCFCE7" stroke="#11694F" stroke-width="2"/>
+  <text x="1288" y="242" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="12" font-weight="700" fill="#0A3D2E">#43 (app.c)</text>
+  <rect x="926" y="302" width="124" height="74" rx="9" fill="#F3F6F9" stroke="#94A3B8" stroke-width="2"/>
+  <text x="988" y="344" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="12" font-weight="700" fill="#64748B">#86 (khác)</text>
+  <rect x="1076" y="302" width="124" height="74" rx="9" fill="#DCFCE7" stroke="#11694F" stroke-width="2"/>
+  <text x="1138" y="344" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="12" font-weight="700" fill="#0A3D2E">#87 (app.c)</text>
+  <rect x="1226" y="302" width="124" height="74" rx="9" fill="#F3F6F9" stroke="#94A3B8" stroke-width="2"/>
+  <text x="1288" y="344" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="12" font-weight="700" fill="#64748B">#88 (trống)</text>
+  <path d="M 344 272 C 400 272, 405 210, 476 210" fill="none" stroke="#2563EB" stroke-width="2.4" marker-end="url(#arrBlue)"/>
+  <path d="M 784 310 C 860 310, 880 237, 1072 237" fill="none" stroke="#11694F" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arrGreen)"/>
+  <path d="M 784 362 C 860 362, 920 339, 1072 339" fill="none" stroke="#11694F" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arrGreen)"/>
+  <rect x="72" y="460" width="1298" height="92" rx="14" fill="url(#gPanel)" stroke="#93A1B0" stroke-width="1.6"/>
+  <text x="96" y="492" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="700" fill="#131D27">Độ trễ tương đối (CPU 2 GHz = 0,5 ns/chu kỳ · trích Think OS Ch. 4.1):</text>
+  <rect x="105.0" y="509.0" width="210" height="30" rx="15.0" fill="#DCFCE7" stroke="#11694F" stroke-width="1.5"/>
+  <text x="210" y="528" text-anchor="middle" class="t-code" fill="#0A3D2E">RAM: ~100 ns (200 cyc)</text>
+  <rect x="375.0" y="509.0" width="270" height="30" rx="15.0" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.5"/>
+  <text x="510" y="528" text-anchor="middle" class="t-code" fill="#1D4ED8">SSD đọc: ~25 µs (50.000 cyc)</text>
+  <rect x="705.0" y="509.0" width="250" height="30" rx="15.0" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5"/>
+  <text x="830" y="528" text-anchor="middle" class="t-code" fill="#B45309">SSD ghi: ~250 µs</text>
+  <rect x="1015.0" y="509.0" width="290" height="30" rx="15.0" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.5"/>
+  <text x="1160" y="528" text-anchor="middle" class="t-code" fill="#B91C1C">HDD: 5–25 ms (~40 triệu cyc)</text>
+  <line x1="64" y1="566" x2="1376" y2="566" stroke="#CBD5E1" stroke-width="1.2"/>
+  <circle cx="80" cy="588" r="5.5" fill="#2563EB"/>
+  <text x="93" y="593" class="t-legend">Thư mục ánh xạ tên tệp</text>
+  <circle cx="360" cy="588" r="5.5" fill="#D97706"/>
+  <text x="373" y="593" class="t-legend">Inode lưu metadata</text>
+  <circle cx="640" cy="588" r="5.5" fill="#11694F"/>
+  <text x="653" y="593" class="t-legend">Khối dữ liệu thuộc tệp</text>
+  <circle cx="940" cy="588" r="5.5" fill="#DC2626"/>
+  <text x="953" y="593" class="t-legend">Nghẽn trễ I/O cơ khí (HDD)</text>
+</svg>
